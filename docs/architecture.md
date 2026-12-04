@@ -84,5 +84,11 @@ Com shadow mode desligado, a saída ainda passa por Pydantic e validação deter
 
 - `0001`: schema multiusuário inicial.
 - `0002`: mensagens canônicas, ocorrências, parse runs, resultados ativos e revisão de dados.
+- `0003`: repõe `timestamp_precision` nas ocorrências de bancos criados por uma versão antiga da `0002`.
+- `0004`: permite zero de carga adicional para séries com peso corporal; a validação exige equipamento e base da carga explícitos.
 
 A `0002` retropreenche ocorrências e resultados para dados existentes, mantendo as séries anteriores ativas.
+
+A `0003` preserva bancos já atualizados e recupera a precisão histórica a partir
+da mensagem canônica quando a coluna está ausente. O downgrade para `0002`
+mantém a coluna, pois ela já faz parte da definição corrigida dessa revisão.

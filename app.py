@@ -3,25 +3,24 @@ import plotly.express as px
 import streamlit as st
 
 from gym_tracker.data_adapter import DataBackendError, data_signature, load_dashboard_data
+from gym_tracker.recent_workouts_view import render_recent_workouts
 
-COLOR_SEQUENCE = [
-    "#FF3D3D",
-    "#FF3D81",
-    "#FFB000",
-    "#39FF88",
-    "#B26DFF",
-    "#FF5A36",
-    "#00D084",
-    "#F4F72A",
-    "#FF7A00",
-]
+MUSCLE_COLORS = {
+    "Peito": "#60A5FA",
+    "Costas": "#FB923C",
+    "Pernas": "#34D399",
+    "Ombro": "#A78BFA",
+    "Bíceps": "#F472B6",
+    "Tríceps": "#F87171",
+    "Antebraço": "#22D3EE",
+    "Abdômen": "#FACC15",
+}
 PLOTLY_TEMPLATE = "plotly_dark"
 GROUP_CHART_FEATURES = {
     "peso_kg": {"label": "Peso (kg)", "color": "#FF3D3D", "decimals": 1},
     "repeticoes_melhor_serie": {"label": "Reps melhor série", "color": "#FFB000", "decimals": 0},
     "series": {"label": "Séries", "color": "#39FF88", "decimals": 0},
     "repeticoes_totais": {"label": "Reps totais", "color": "#FF3D81", "decimals": 0},
-    "estimativa_1rm": {"label": "1RM estimado", "color": "#B26DFF", "decimals": 1},
     "volume": {"label": "Volume", "color": "#FF7A00", "decimals": 0},
 }
 st.set_page_config(
@@ -33,29 +32,30 @@ st.set_page_config(
 st.markdown(
     """
     <style>
-    .stApp {
-        background:
-            radial-gradient(circle at 10% 0%, rgba(255, 61, 61, 0.16), transparent 28%),
-            radial-gradient(circle at 88% 10%, rgba(255, 61, 129, 0.16), transparent 28%),
-            linear-gradient(135deg, #070A12 0%, #0D111F 48%, #111827 100%);
-        color: #F8FAFC;
+    .stApp, [data-testid="stHeader"] {
+        background: #17191F;
+        color: #F1F3F5;
     }
 
     [data-testid="stSidebar"] {
-        background: #070A12;
-        border-right: 1px solid rgba(148, 163, 184, 0.2);
+        background: #272E3B;
+        border-right: 1px solid #3B4453;
     }
 
     [data-testid="stMetric"] {
-        background: rgba(15, 23, 42, 0.78);
-        border: 1px solid rgba(255, 61, 61, 0.28);
+        background: #20252E;
+        border: 1px solid #343B47;
         border-radius: 12px;
         padding: 14px 16px;
-        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     }
 
     [data-testid="stMetricValue"] {
-        color: #FF4D4D;
+        color: #F1F3F5;
+    }
+
+    [data-testid="stMetricLabel"] p {
+        color: #AAB2C0;
     }
 
     .stTabs [data-baseweb="tab-list"] {
@@ -63,14 +63,36 @@ st.markdown(
     }
 
     .stTabs [data-baseweb="tab"] {
-        border-radius: 999px;
-        background: rgba(15, 23, 42, 0.72);
-        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 10px;
+        background: #20252E;
+        color: #B0B8C5;
+        border: 1px solid #343B47;
         padding: 8px 16px;
     }
 
+    .stTabs [data-baseweb="tab"]:hover {
+        background: #2B313D;
+        color: #F1F3F5;
+        border-color: #485160;
+    }
+
+    .stTabs [data-baseweb="tab"][aria-selected="true"] {
+        background: #302529;
+        color: #F1F3F5;
+        border-color: #EF4444;
+    }
+
+    .stTabs [data-baseweb="tab-highlight"] {
+        background: #EF4444;
+    }
+
+    .st-key-recent_insights {
+        background: #20252E;
+        border-radius: 12px;
+    }
+
     div[data-testid="stDataFrame"] {
-        border: 1px solid rgba(148, 163, 184, 0.22);
+        border: 1px solid #343B47;
         border-radius: 12px;
         overflow: hidden;
     }
@@ -82,6 +104,7 @@ st.markdown(
 
 @st.cache_data
 def load_data(signature: str) -> pd.DataFrame:
+    """Load recorded sets with volume and calendar fields for the dashboard."""
     return load_dashboard_data()
 
 
@@ -118,31 +141,18 @@ def select_all_or_one(label: str, options: list[str]) -> list[str]:
 def theme_figure(fig):
     fig.update_layout(
         template=PLOTLY_TEMPLATE,
-        colorway=COLOR_SEQUENCE,
+        colorway=list(MUSCLE_COLORS.values()),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font={"color": "#E5E7EB"},
+        font={"color": "#F1F3F5"},
+        hoverlabel={"bgcolor": "#272E3B", "bordercolor": "#414B5B", "font_color": "#F1F3F5"},
         legend_title_text="",
         hovermode="x unified",
         margin={"l": 20, "r": 20, "t": 40, "b": 20},
     )
-    fig.update_xaxes(gridcolor="rgba(148, 163, 184, 0.16)", zerolinecolor="rgba(148, 163, 184, 0.2)")
-    fig.update_yaxes(gridcolor="rgba(148, 163, 184, 0.16)", zerolinecolor="rgba(148, 163, 184, 0.2)")
+    fig.update_xaxes(gridcolor="rgba(170, 178, 192, 0.10)", zerolinecolor="rgba(170, 178, 192, 0.18)")
+    fig.update_yaxes(gridcolor="rgba(170, 178, 192, 0.10)", zerolinecolor="rgba(170, 178, 192, 0.18)")
     return fig
-
-
-def daily_progress(data: pd.DataFrame) -> pd.DataFrame:
-    return (
-        data.groupby(["data", "exercicio", "tipo", "exercicio_tipo"], as_index=False)
-        .agg(
-            volume=("volume", "sum"),
-            peso_kg=("peso_kg", "max"),
-            repeticoes=("repeticoes", "sum"),
-            series=("serie", "count"),
-            estimativa_1rm=("estimativa_1rm", "max"),
-        )
-        .sort_values("data")
-    )
 
 
 def top_set_progress(data: pd.DataFrame) -> pd.DataFrame:
@@ -155,7 +165,7 @@ def top_set_progress(data: pd.DataFrame) -> pd.DataFrame:
 
 
 def exercise_day_progress(data: pd.DataFrame) -> pd.DataFrame:
-    top_sets = top_set_progress(data)[["data", "peso_kg", "repeticoes", "estimativa_1rm"]]
+    top_sets = top_set_progress(data)[["data", "peso_kg", "repeticoes"]]
     top_sets = top_sets.rename(columns={"repeticoes": "repeticoes_melhor_serie"})
     daily_totals = data.groupby("data", as_index=False).agg(
         series=("serie", "count"),
@@ -206,15 +216,6 @@ def build_feature_chart_data(progress: pd.DataFrame, selected_features: list[str
     return pd.DataFrame(rows)
 
 
-def metric_axis_label(metric: str) -> str:
-    return {
-        "peso_kg": "Maior carga",
-        "repeticoes": "Repetições totais",
-        "series": "Séries",
-        "estimativa_1rm": "1RM estimado",
-    }[metric]
-
-
 refresh_imported_data()
 
 try:
@@ -225,6 +226,13 @@ except DataBackendError as error:
 
 st.title("Gym Tracker")
 st.caption("Base importada do WhatsApp, com uma linha por série.")
+
+all_groups = sorted(df["grupo_muscular"].unique())
+muscle_colors = MUSCLE_COLORS.copy()
+extra_colors = iter(color for color in px.colors.qualitative.Alphabet if color not in muscle_colors.values())
+for group in all_groups:
+    if group not in muscle_colors:
+        muscle_colors[group] = next(extra_colors)
 
 with st.sidebar:
     st.header("Filtros")
@@ -243,7 +251,6 @@ with st.sidebar:
     else:
         start_date, end_date = min_date, max_date
 
-    all_groups = sorted(df["grupo_muscular"].unique())
     groups = select_all_or_one("Grupo muscular", all_groups)
 
     available_after_group = df[df["grupo_muscular"].isin(groups)] if groups else df.iloc[0:0]
@@ -255,22 +262,6 @@ with st.sidebar:
         else available_after_group.iloc[0:0]
     )
     types = filter_multiselect("Tipo", sorted(available_after_exercise["tipo"].unique()))
-
-    metric_choice = st.selectbox(
-        "Métrica principal",
-        options=[
-            "peso_kg",
-            "repeticoes",
-            "series",
-            "estimativa_1rm",
-        ],
-        format_func={
-            "peso_kg": "Carga",
-            "repeticoes": "Repetições",
-            "series": "Séries",
-            "estimativa_1rm": "1RM estimado",
-        }.get,
-    )
 
 mask = (
     (df["data"].dt.date >= start_date)
@@ -285,14 +276,19 @@ if filtered.empty:
     st.warning("Nenhum registro encontrado para os filtros atuais.")
     st.stop()
 
+if filtered["tipo"].eq("Peso corporal").any():
+    st.caption(
+        "Em exercícios com peso corporal, carga e volume consideram apenas a carga adicional. "
+        "As séries e repetições são contadas normalmente."
+    )
+
 days_count = filtered["data"].nunique()
 series_count = len(filtered)
 volume_total = filtered["volume"].sum()
 reps_total = int(filtered["repeticoes"].sum())
 best_load = filtered["peso_kg"].max()
-best_1rm = filtered["estimativa_1rm"].max()
 
-kpi_cols = st.columns(5)
+kpi_cols = st.columns(4)
 with kpi_cols[0]:
     metric_card("Dias registrados", str(days_count))
 with kpi_cols[1]:
@@ -301,18 +297,9 @@ with kpi_cols[2]:
     metric_card("Repetições", format_number(reps_total))
 with kpi_cols[3]:
     metric_card("Maior carga", f"{format_number(best_load, 1)} kg")
-with kpi_cols[4]:
-    metric_card("Maior 1RM estimado", f"{format_number(best_1rm, 1)} kg", "Fórmula de Epley: peso x (1 + reps/30)")
 
-with st.expander("O que é 1RM estimado?"):
-    st.write(
-        "1RM estimado é uma estimativa de quanto peso você conseguiria levantar em uma repetição máxima. "
-        "Aqui uso a fórmula de Epley: peso x (1 + repetições / 30). "
-        "É útil para comparar progresso quando você muda reps e carga, mas não é uma medida perfeita."
-    )
-
-tab_overview, tab_groups, tab_progress, tab_records, tab_data = st.tabs(
-    ["Visão geral", "Grupos", "Evolução", "Records", "Dados"]
+tab_overview, tab_groups, tab_recent, tab_records, tab_data = st.tabs(
+    ["Visão geral", "Grupos", "Últimos treinos", "Records", "Dados"]
 )
 
 with tab_overview:
@@ -332,7 +319,8 @@ with tab_overview:
             y="series",
             color="grupo_muscular",
             barmode="stack",
-            color_discrete_sequence=COLOR_SEQUENCE,
+            color_discrete_map=muscle_colors,
+            category_orders={"grupo_muscular": all_groups},
             labels={
                 "semana": "Semana",
                 "series": "Séries",
@@ -362,7 +350,8 @@ with tab_overview:
             y="grupo_muscular",
             color="grupo_muscular",
             orientation="h",
-            color_discrete_sequence=COLOR_SEQUENCE,
+            color_discrete_map=muscle_colors,
+            category_orders={"grupo_muscular": all_groups},
             labels={"series": "Séries", "grupo_muscular": "Grupo"},
         )
         theme_figure(fig)
@@ -499,7 +488,6 @@ with tab_groups:
                     repeticoes=("repeticoes", "sum"),
                     dias=("data", "nunique"),
                     maior_carga=("peso_kg", "max"),
-                    melhor_1rm=("estimativa_1rm", "max"),
                 )
                 .sort_values(["exercicio", "tipo"])
             )
@@ -512,7 +500,6 @@ with tab_groups:
                         "repeticoes": "Repetições",
                         "dias": "Dias",
                         "maior_carga": "Maior carga",
-                        "melhor_1rm": "Melhor 1RM",
                         "volume": "Volume",
                     }
                 ),
@@ -520,52 +507,14 @@ with tab_groups:
                 hide_index=True,
             )
 
-with tab_progress:
-    st.subheader("Evolução por exercício e tipo")
-
-    daily = daily_progress(filtered)
-
-    fig = px.line(
-        daily,
-        x="data",
-        y=metric_choice,
-        color="exercicio_tipo",
-        markers=True,
-        color_discrete_sequence=COLOR_SEQUENCE,
-        labels={
-            "data": "Data",
-            metric_choice: metric_axis_label(metric_choice),
-            "exercicio_tipo": "Exercício",
-        },
-    )
-    theme_figure(fig)
-    if metric_choice in {"repeticoes", "series"}:
-        fig.update_yaxes(tickformat="d")
-    st.plotly_chart(fig, use_container_width=True)
-
-    st.subheader("Séries mensais")
-    monthly = (
-        filtered.groupby(["mes", "grupo_muscular"], as_index=False)
-        .agg(series=("serie", "count"), repeticoes=("repeticoes", "sum"))
-        .sort_values("mes")
-    )
-    fig = px.bar(
-        monthly,
-        x="mes",
-        y="series",
-        color="grupo_muscular",
-        color_discrete_sequence=COLOR_SEQUENCE,
-        labels={"mes": "Mês", "series": "Séries", "grupo_muscular": "Grupo"},
-    )
-    theme_figure(fig)
-    fig.update_yaxes(tickformat="d")
-    st.plotly_chart(fig, use_container_width=True)
+with tab_recent:
+    render_recent_workouts(filtered, theme_figure=theme_figure)
 
 with tab_records:
     st.subheader("Melhores marcas por exercício")
 
     records = (
-        filtered.sort_values(["peso_kg", "repeticoes", "estimativa_1rm"], ascending=False)
+        filtered.sort_values(["peso_kg", "repeticoes"], ascending=False)
         .groupby(["exercicio", "tipo"], as_index=False)
         .first()
         .sort_values(["grupo_muscular", "exercicio", "tipo"])
@@ -579,7 +528,6 @@ with tab_records:
             "data",
             "peso_kg",
             "repeticoes",
-            "estimativa_1rm",
             "volume",
         ]
     ].rename(
@@ -590,35 +538,10 @@ with tab_records:
             "data": "Data",
             "peso_kg": "Maior carga",
             "repeticoes": "Reps",
-            "estimativa_1rm": "1RM estimado",
             "volume": "Volume da série",
         }
     )
     st.dataframe(records_table, use_container_width=True, hide_index=True)
-
-    st.subheader("Top séries por 1RM estimado")
-    top_sets = filtered.nlargest(20, "estimativa_1rm")[
-        [
-            "data",
-            "grupo_muscular",
-            "exercicio",
-            "tipo",
-            "peso_kg",
-            "repeticoes",
-            "estimativa_1rm",
-        ]
-    ].rename(
-        columns={
-            "data": "Data",
-            "grupo_muscular": "Grupo",
-            "exercicio": "Exercício",
-            "tipo": "Tipo",
-            "peso_kg": "Peso",
-            "repeticoes": "Reps",
-            "estimativa_1rm": "1RM estimado",
-        }
-    )
-    st.dataframe(top_sets, use_container_width=True, hide_index=True)
 
 with tab_data:
     st.subheader("Dados filtrados")

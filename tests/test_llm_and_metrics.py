@@ -7,7 +7,7 @@ from pydantic import ValidationError
 from gym_tracker.config import Settings
 from gym_tracker.schemas import ExercisePayload, SetPayload, WorkoutExtraction
 from gym_tracker.services.llm_extractor import MockWorkoutExtractor, OpenAIWorkoutExtractor
-from gym_tracker.services.metrics import estimate_epley_1rm, prepare_dashboard_dataframe
+from gym_tracker.services.metrics import prepare_dashboard_dataframe
 
 
 def extraction() -> WorkoutExtraction:
@@ -68,8 +68,6 @@ def test_metrics_and_dashboard_adapter_types() -> None:
     )
     prepared = prepare_dashboard_dataframe(frame)
     assert prepared.iloc[0]["volume"] == 600
-    assert prepared.iloc[0]["estimativa_1rm"] == pytest.approx(80)
-    assert estimate_epley_1rm(60, 10) == pytest.approx(80)
     assert str(prepared["repeticoes"].dtype) == "Int64"
 
 

@@ -323,7 +323,7 @@ class WorkoutSet(TimestampMixin, Base):
             name="uq_set_result_variant_number",
         ),
         CheckConstraint("set_number > 0", name="ck_set_number_positive"),
-        CheckConstraint("weight_kg > 0 AND weight_kg <= 500", name="ck_set_weight_range"),
+        CheckConstraint("weight_kg >= 0 AND weight_kg <= 500", name="ck_set_weight_range"),
         CheckConstraint("reps > 0 AND reps <= 200", name="ck_set_reps_range"),
         CheckConstraint("rpe IS NULL OR (rpe >= 0 AND rpe <= 10)", name="ck_set_rpe_range"),
         CheckConstraint("rir IS NULL OR (rir >= 0 AND rir <= 20)", name="ck_set_rir_range"),

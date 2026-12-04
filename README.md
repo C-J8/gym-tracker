@@ -1,3 +1,5 @@
+> Fonte local legada preservada antes da separação em 4/12/2026. Para desenvolver e publicar, use a branch main. Dados pessoais e configurações privadas foram excluídos deste arquivo histórico.
+
 # Gym Tracker
 
 Dashboard Streamlit e pipeline rastreável para importar treinos registrados no WhatsApp. O PostgreSQL é a fonte oficial; o CSV existente é usado apenas para catálogo e comparação, nunca como fonte do dashboard.

@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 
+from gym_tracker.services.normalization import normalize_equipment
+
 MIN_PLAUSIBLE_LOAD_KG = Decimal("0.1")
 MAX_PLAUSIBLE_LOAD_KG = Decimal("500")
 
@@ -36,7 +38,11 @@ def parse_load(number: str, unit: str) -> ParsedLoad:
     return ParsedLoad(weight_kg, tuple(reasons), suggestion)
 
 
-def validate_materializable_load(weight_kg: Decimal) -> None:
+def validate_materializable_load(
+    weight_kg: Decimal, *, equipment: str | None = None, load_basis: str | None = None
+) -> None:
+    if weight_kg == 0 and normalize_equipment(equipment) == "peso corporal" and load_basis == "adicional":
+        return
     if not MIN_PLAUSIBLE_LOAD_KG <= weight_kg <= MAX_PLAUSIBLE_LOAD_KG:
         raise ValueError(
             f"carga fora do intervalo materializavel "

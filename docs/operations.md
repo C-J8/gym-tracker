@@ -9,7 +9,7 @@
 - `OPENAI_MODEL`: modelo auditado no parse run.
 - `LLM_SHADOW_MODE`: `true` por padrão.
 - `LLM_AUTO_ACCEPT`: `false` por padrão.
-- `PARSER_VERSION`: versão lógica do parser, atualmente `3.0.0`.
+- `PARSER_VERSION`: versão lógica do parser, atualmente `3.0.1`.
 
 ## Importação e reprocessamento
 
@@ -30,7 +30,14 @@ São aceitos cabeçalhos com ano de dois ou quatro dígitos, segundos opcionais 
 [24/07/2026 13:45] Nome: mensagem
 24/07/2026 13:45 - Nome: mensagem
 24/07/2026, 13:45:12 - Nome: mensagem
+[8/13/26, 6:16:15 PM] Nome: mensagem
+8/13/26, 6:16 PM - Nome: mensagem
 ```
+
+Datas inequívocas, como `8/13/26` ou `24/07/2026`, determinam a ordem de dia e
+mês de todo o export. Quando todas as datas são ambíguas, horários com AM/PM
+usam mês/dia; o formato de 24 horas mantém dia/mês. Um arquivo que mistura as
+duas ordens é recusado. AM/PM aceita também o espaço estreito usado pelo iPhone.
 
 Mensagens multilinha e múltiplos exercícios são preservados. Só são juntadas linhas iniciadas por reticências ou continuações compostas claramente apenas por repetições. Texto livre separado vai para revisão. Marcadores de edição, exclusão e mídia ficam na origem.
 

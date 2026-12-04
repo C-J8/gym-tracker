@@ -177,3 +177,37 @@ def test_multiple_exercises_in_same_message_are_preserved() -> None:
         "Flexora",
         "Abdutora",
     ]
+
+
+@pytest.mark.parametrize(
+    ("header", "expected"),
+    [
+        ("[8/13/26, 6:16:15 PM]", "2026-08-13T18:16:15-03:00"),
+        ("8/13/26, 6:16 PM -", "2026-08-13T18:16:00-03:00"),
+        ("[8/5/2026, 10:05:14 PM]", "2026-08-05T22:05:14-03:00"),
+        ("[11/3/26, 12:23:20 AM]", "2026-11-03T00:23:20-03:00"),
+        ("[11/3/26, 12:23:20 PM]", "2026-11-03T12:23:20-03:00"),
+        ("[8/13/26, 6:16:15\u202fpm]", "2026-08-13T18:16:15-03:00"),
+        ("[24/07/2026, 1:45 PM]", "2026-07-24T13:45:00-03:00"),
+    ],
+)
+def test_whatsapp_twelve_hour_exports(header: str, expected: str) -> None:
+    messages = split_whatsapp_messages(f"{header} Pessoa: Extensora 40kg/10rep\nFlexora 30kg/8rep")
+    assert len(messages) == 1
+    assert messages[0].sent_at.isoformat() == expected
+    assert messages[0].sender_raw == "Pessoa"
+    outcome = parse_workout_message(messages[0])
+    assert not outcome.needs_review
+    assert [exercise.canonical_name for exercise in outcome.extraction.exercises] == ["Extensora", "Flexora"]
+
+
+def test_unambiguous_date_determines_order_for_earlier_ambiguous_dates() -> None:
+    text = "[8/5/26, 10:05:14 PM] Pessoa: Extensora 40kg/10rep\n[8/13/26, 6:16 PM] Pessoa: Flexora 30kg/8rep"
+    messages = split_whatsapp_messages(text)
+    assert [message.sent_at.date().isoformat() for message in messages] == ["2026-08-05", "2026-08-13"]
+
+
+def test_mixed_date_orders_are_rejected_instead_of_changing_workout_dates() -> None:
+    text = "[24/07/2026, 13:45] Pessoa: Extensora 40kg/10rep\n[8/13/26, 6:16 PM] Pessoa: Flexora 30kg/8rep"
+    with pytest.raises(ValueError, match="mistura datas"):
+        split_whatsapp_messages(text)

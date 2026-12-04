@@ -35,7 +35,7 @@ def test_migrations_apply_from_zero(tmp_path: Path, monkeypatch) -> None:
         "parse_reviews",
         "data_revisions",
     } <= tables
-    assert revision == "0002"
+    assert revision == "0004"
     get_settings.cache_clear()
 
 
@@ -100,6 +100,46 @@ def test_upgrade_from_previous_schema_preserves_and_activates_existing_data(tmp_
         assert connection.execute("SELECT count(*) FROM parse_runs").fetchone()[0] == 1
         assert connection.execute("SELECT count(*) FROM parse_results WHERE is_active = 1").fetchone()[0] == 1
         assert connection.execute("SELECT parse_result_id IS NOT NULL FROM sets").fetchone()[0] == 1
+    get_settings.cache_clear()
+
+
+def test_upgrade_repairs_early_0002_without_losing_workouts(tmp_path: Path, monkeypatch) -> None:
+    database = tmp_path / "early-0002.sqlite"
+    url = f"sqlite:///{database.as_posix()}"
+    monkeypatch.setenv("DATABASE_URL", url)
+    get_settings.cache_clear()
+    config = Config("alembic.ini")
+    command.upgrade(config, "0002")
+    engine = create_engine(url)
+    with Session(engine) as session:
+        user = User(display_name="Pessoa de teste")
+        session.add(user)
+        session.flush()
+        import_whatsapp_file(
+            session,
+            tmp_path / "synthetic.txt",
+            user.id,
+            settings=Settings(_env_file=None, openai_api_key=None),
+            source_bytes=b"[13/08/2026, 10:15:32] Pessoa: Extensora 40kg/10rep",
+        )
+        session.commit()
+    engine.dispose()
+    with sqlite3.connect(database) as connection:
+        connection.execute("ALTER TABLE import_message_occurrences DROP COLUMN timestamp_precision")
+    command.upgrade(config, "head")
+    command.check(config)
+    with sqlite3.connect(database) as connection:
+        assert connection.execute("SELECT timestamp_precision FROM import_message_occurrences").fetchone() == (
+            "second",
+        )
+        assert connection.execute("SELECT count(*) FROM sets").fetchone() == (1,)
+        assert connection.execute("SELECT count(*) FROM parse_results WHERE is_active = 1").fetchone() == (1,)
+    command.downgrade(config, "0002")
+    command.upgrade(config, "head")
+    with sqlite3.connect(database) as connection:
+        assert connection.execute("SELECT timestamp_precision FROM import_message_occurrences").fetchone() == (
+            "second",
+        )
     get_settings.cache_clear()
 
 

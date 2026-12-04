@@ -19,7 +19,7 @@ from gym_tracker.automation import (
     write_json,
 )
 from gym_tracker.config import Settings
-from gym_tracker.models import Base, Import, ParseResult, ParseReview, User, WorkoutSet
+from gym_tracker.models import Base, Import, ParseResult, ParseReview, User, Workout, WorkoutSet
 from gym_tracker.services.automatic_import import ImportInputError, SourceNotReady, import_snapshot, stable_snapshot
 
 FIRST = b"01/01/2026 10:00 - Pessoa: Extensora 40kg/10rep"
@@ -83,6 +83,24 @@ def test_same_file_then_overlapping_export_is_idempotent(configured):
     assert second.sets_accepted == 1
     assert count_rows(configured, WorkoutSet) == 2
     assert count_rows(configured, Import) == 2
+
+
+def test_twelve_hour_chat_export_is_backed_up_and_imported_once(configured):
+    content = b"[11/3/26, 3:48:32 PM] Pessoa: Extensora 40kg/10rep"
+    configured.gym_import_file.write_bytes(content)
+    snapshot = stable_snapshot(configured.gym_import_file, 0, wait=lambda _: None)
+    report = import_snapshot(configured, configured.gym_import_file, snapshot)
+    assert report.sets_accepted == 1
+    assert report.messages_pending_review == 0
+    assert import_snapshot(configured, configured.gym_import_file, snapshot).duplicate_import
+    assert len(list(configured.gym_backup_directory.glob("*.sqlite"))) == 1
+    engine = create_engine(configured.database_url)
+    try:
+        with Session(engine) as session:
+            assert session.scalar(select(Workout.workout_date)).isoformat() == "2026-11-03"
+            assert session.scalar(select(func.count()).select_from(WorkoutSet)) == 1
+    finally:
+        engine.dispose()
 
 
 def test_snapshot_is_not_reopened_during_import(configured):

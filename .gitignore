@@ -11,6 +11,8 @@ htmlcov/
 .coverage
 quality_reports/
 local_backups/
+/planejador-semanal/
+/.npm-cache/
 .gym-tracker/
 *.db
 *.sqlite*

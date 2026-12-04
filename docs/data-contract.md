@@ -37,10 +37,30 @@ Métodos de extração:
 
 O valor persistido usa quilogramas. `500g` vira `0,5kg`; ponto e vírgula decimais são aceitos. Os limites centralizados são `0,1kg` a `500kg`. Valores fora desse intervalo nunca são materializados sem correção humana. `22.5g` é literalmente `0,0225kg` e gera uma sugestão de possível erro de unidade, sem correção automática.
 
+Para `equipment="Peso corporal"` e `load_basis="adicional"`, zero quilogramas
+significa nenhuma carga adicional, sem estimar o peso da pessoa. Somente essa
+combinação permite materializar carga zero. Séries e repetições entram nas
+contagens; o volume usa apenas a carga adicional.
+
 ## Dashboard
 
 O adapter retorna apenas resultados ativos, com uma linha por série:
 
 `data`, `grupo_muscular`, `exercicio`, `tipo`, `peso_kg`, `serie`, `repeticoes`.
 
-As colunas `volume`, `estimativa_1rm`, `semana`, `mes` e `exercicio_tipo` são derivadas. A semana vai de segunda a domingo.
+As colunas `volume`, `semana`, `mes` e `exercicio_tipo` são derivadas. A semana vai de segunda a domingo.
+
+Os gráficos que comparam músculos usam uma cor fixa por grupo, compartilhada
+entre as abas e preservada ao aplicar filtros. Gráficos por métrica ou número
+de série usam as cores das respectivas legendas.
+
+A aba **Últimos treinos** usa as cinco datas mais recentes do grupo muscular
+selecionado, dentro dos filtros da barra lateral. A escolha de exercício no
+gráfico não muda essas datas. Exercícios e aparelhos ficam separados; ausência
+de registro aparece como lacuna, sem ser convertida em zero. Cada linha do
+gráfico corresponde ao número da série registrada: primeira azul, segunda
+verde e terceira vermelha; séries adicionais recebem outras cores. Carga,
+repetições e volume são exibidos por série. Os insights abaixo do gráfico
+comparam as duas datas mais recentes do grupo, sem buscar um treino mais
+antigo para preencher ausências. Neles, a melhor série é a de maior carga e,
+no empate, maior número de repetições, sempre da mesma série registrada.

@@ -25,6 +25,11 @@ escolhe usuários arbitrariamente. O dashboard usa o mesmo usuário configurado.
 Após mudar `.env`, pare e inicie os serviços novamente. Não publique credenciais,
 TXT, `.gym-tracker/` nem `local_backups/`.
 
+Se o WhatsApp entregar um ZIP, extraia o TXT antes de importar. O nome precisa
+coincidir com `GYM_IMPORT_FILE`; para exports chamados `chat.txt`, configure
+`GYM_IMPORT_FILE=whatsapp_acad_export/chat.txt` no `.env`. O parser aceita também
+datas mês/dia e horários AM/PM, conforme [os formatos suportados](operations.md#formatos-do-whatsapp).
+
 ## Pipeline e segurança
 
 1. Lê o arquivo limitado a 20 MB e confirma tamanho, data e conteúdo estáveis.

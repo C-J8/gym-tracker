@@ -3,11 +3,7 @@ import re
 from collections import Counter
 
 from gym_tracker.schemas import ParseOutcome, WorkoutExtraction
-from gym_tracker.services.loads import (
-    MAX_PLAUSIBLE_LOAD_KG,
-    MIN_PLAUSIBLE_LOAD_KG,
-    validate_materializable_load,
-)
+from gym_tracker.services.loads import validate_materializable_load
 from gym_tracker.services.normalization import normalize_equipment
 
 
@@ -151,7 +147,9 @@ def extraction_materialization_reasons(extraction: WorkoutExtraction) -> list[st
             continue
         for item in exercise.sets:
             try:
-                validate_materializable_load(item.weight_kg)
+                validate_materializable_load(
+                    item.weight_kg, equipment=exercise.equipment, load_basis=exercise.load_basis
+                )
                 valid_reps = isinstance(item.reps, int) and 1 <= item.reps <= 200
             except (AttributeError, TypeError, ValueError):
                 valid_reps = False
@@ -231,7 +229,11 @@ def review_reasons(outcome: ParseOutcome, known_alias: bool = True) -> list[str]
         if not exercise.canonical_name or not exercise.muscle_group or not exercise.equipment:
             reasons.append(f"campos ausentes para {exercise.raw_name}")
         for item in exercise.sets:
-            if not MIN_PLAUSIBLE_LOAD_KG <= item.weight_kg <= MAX_PLAUSIBLE_LOAD_KG:
+            try:
+                validate_materializable_load(
+                    item.weight_kg, equipment=exercise.equipment, load_basis=exercise.load_basis
+                )
+            except ValueError:
                 reasons.append(f"carga fora do limite esperado: {item.weight_kg}")
             if item.reps > 100:
                 reasons.append(f"repeticoes fora do limite esperado: {item.reps}")

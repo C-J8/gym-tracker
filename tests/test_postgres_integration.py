@@ -17,6 +17,7 @@ from gym_tracker.models import (
     Import,
     ImportMessageOccurrence,
     ParseResult,
+    ParseReview,
     ParseRun,
     RawMessage,
     User,
@@ -24,8 +25,10 @@ from gym_tracker.models import (
     WorkoutSet,
 )
 from gym_tracker.repositories.dashboard import DashboardRepository
+from gym_tracker.schemas import ExercisePayload, SetPayload, WorkoutExtraction
 from gym_tracker.services.automatic_import import SourceNotReady, import_snapshot
 from gym_tracker.services.catalog_bootstrap import bootstrap_catalog_from_csv
+from gym_tracker.services.reviews import accept_review
 from gym_tracker.services.whatsapp_import import import_whatsapp_file
 
 TEST_DATABASE_URL = os.getenv("GYM_TRACKER_TEST_DATABASE_URL")
@@ -760,6 +763,88 @@ def test_postgres_catalog_bootstrap_is_catalog_only_idempotent_and_multiuser(
                 assert session.scalar(select(func.count()).select_from(model)) == 0
     finally:
         engine.dispose()
+
+
+def test_postgres_repairs_early_0002_occurrence_precision(tmp_path, monkeypatch):
+    assert TEST_DATABASE_URL is not None
+    _reset_test_database(TEST_DATABASE_URL)
+    _migrate(TEST_DATABASE_URL, "0002", monkeypatch)
+    engine = create_engine(TEST_DATABASE_URL)
+    try:
+        with Session(engine) as session:
+            user = User(display_name="Pessoa de teste")
+            session.add(user)
+            session.flush()
+            import_whatsapp_file(
+                session,
+                tmp_path / "synthetic.txt",
+                user.id,
+                settings=Settings(_env_file=None, openai_api_key=None),
+                source_bytes=b"[13/08/2026, 10:15:32] Pessoa: Extensora 40kg/10rep",
+            )
+            session.commit()
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE import_message_occurrences DROP COLUMN timestamp_precision"))
+        _migrate(TEST_DATABASE_URL, "head", monkeypatch)
+        command.check(Config("alembic.ini"))
+        with engine.connect() as connection:
+            assert connection.scalar(text("SELECT timestamp_precision FROM import_message_occurrences")) == "second"
+            assert connection.scalar(text("SELECT count(*) FROM sets")) == 1
+            assert connection.scalar(text("SELECT count(*) FROM parse_results WHERE is_active")) == 1
+    finally:
+        engine.dispose()
+        get_settings.cache_clear()
+
+
+def test_postgres_bodyweight_migration_and_manual_review_preserve_weighted_sets(tmp_path, monkeypatch):
+    assert TEST_DATABASE_URL is not None
+    _reset_test_database(TEST_DATABASE_URL)
+    _migrate(TEST_DATABASE_URL, "0003", monkeypatch)
+    engine = create_engine(TEST_DATABASE_URL)
+    try:
+        with Session(engine) as session:
+            user = User(display_name="Pessoa de teste")
+            session.add(user)
+            session.flush()
+            for name, content in (
+                ("weighted.txt", b"05/08/2026 20:56 - Pessoa: Extensora 40kg/10rep"),
+                ("bodyweight.txt", b"06/08/2026 20:56 - Pessoa: Abd infra 10rep/10rep/10rep"),
+            ):
+                import_whatsapp_file(
+                    session,
+                    tmp_path / name,
+                    user.id,
+                    settings=Settings(_env_file=None, openai_api_key=None),
+                    source_bytes=content,
+                )
+            review_id = session.scalar(select(ParseReview.id).where(ParseReview.status == "pending"))
+            session.commit()
+        _migrate(TEST_DATABASE_URL, "head", monkeypatch)
+        payload = WorkoutExtraction(
+            workout_date="2026-08-06",
+            exercises=[
+                ExercisePayload(
+                    raw_name="Abd infra",
+                    canonical_name="Abdominal infra",
+                    muscle_group="Abdômen",
+                    equipment="Peso corporal",
+                    load_basis="adicional",
+                    sets=[SetPayload(weight_kg=0, reps=10) for _ in range(3)],
+                )
+            ],
+        )
+        with Session(engine) as session:
+            accept_review(session, review_id, payload.model_dump(mode="json"))
+            session.commit()
+            assert sorted(session.scalars(select(WorkoutSet.weight_kg))) == [0, 0, 0, 40]
+        with pytest.raises(RuntimeError, match="peso corporal"):
+            _downgrade(TEST_DATABASE_URL, "0003", monkeypatch)
+        command.check(Config("alembic.ini"))
+        with Session(engine) as session:
+            assert sorted(session.scalars(select(WorkoutSet.weight_kg))) == [0, 0, 0, 40]
+    finally:
+        engine.dispose()
+        get_settings.cache_clear()
 
 
 def test_postgres_catalog_bootstrap_failure_rolls_back_completely(

@@ -244,7 +244,9 @@ def _materialize_extraction(
             exercise_payload.load_basis,
         )
         for item in exercise_payload.sets:
-            validate_materializable_load(item.weight_kg)
+            validate_materializable_load(
+                item.weight_kg, equipment=exercise_payload.equipment, load_basis=exercise_payload.load_basis
+            )
             variant_set_counters[variant.id] += 1
             session.add(
                 WorkoutSet(

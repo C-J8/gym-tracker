@@ -16,10 +16,10 @@ WHATSAPP_HEADER = re.compile(
     r"(?mx)^"
     r"(?:"
     r"\[(?P<bracket_date>\d{1,2}/\d{1,2}/\d{2,4})[ ,]+"
-    r"(?P<bracket_time>\d{1,2}:\d{2}(?::\d{2})?)\]\s*(?:-\s*)?"
+    r"(?P<bracket_time>\d{1,2}:\d{2}(?::\d{2})?(?:[ \t\u00a0\u202f]*(?i:AM|PM))?)\]\s*(?:-\s*)?"
     r"|"
     r"(?P<plain_date>\d{1,2}/\d{1,2}/\d{2,4})[ ,]+"
-    r"(?P<plain_time>\d{1,2}:\d{2}(?::\d{2})?)\s*-\s*"
+    r"(?P<plain_time>\d{1,2}:\d{2}(?::\d{2})?(?:[ \t\u00a0\u202f]*(?i:AM|PM))?)\s*-\s*"
     r")"
     r"(?P<head>.*)$"
 )
@@ -38,9 +38,29 @@ def content_hash(sent_at: datetime, sender: str, content: str) -> str:
     return hashlib.sha256(material).hexdigest()
 
 
+def _export_date_pattern(matches: list[re.Match[str]]) -> str:
+    patterns: set[str] = set()
+    has_meridiem = False
+    for match in matches:
+        date_text = match.group("bracket_date") or match.group("plain_date")
+        time_text = match.group("bracket_time") or match.group("plain_time")
+        first, second, _ = map(int, date_text.split("/"))
+        if first > 12:
+            patterns.add("%d/%m")
+        if second > 12:
+            patterns.add("%m/%d")
+        has_meridiem |= time_text.upper().endswith(("AM", "PM"))
+    if len(patterns) > 1:
+        raise ValueError("O export mistura datas dia/mes e mes/dia.")
+    # Unambiguous dates determine the order for the entire export. Otherwise,
+    # retain day-first for the existing format and use month-first for AM/PM.
+    return next(iter(patterns)) if patterns else "%m/%d" if has_meridiem else "%d/%m"
+
+
 def split_whatsapp_messages(text: str, timezone: str = "America/Sao_Paulo") -> list[WhatsAppMessage]:
     clean_text = text.replace("\ufeff", "")
     matches = list(WHATSAPP_HEADER.finditer(clean_text))
+    date_pattern = _export_date_pattern(matches)
     messages: list[WhatsAppMessage] = []
     zone = ZoneInfo(timezone)
 
@@ -57,9 +77,13 @@ def split_whatsapp_messages(text: str, timezone: str = "America/Sao_Paulo") -> l
         normalized = normalize_text(raw_content)
         date_text = match.group("bracket_date") or match.group("plain_date")
         time_text = match.group("bracket_time") or match.group("plain_time")
+        has_meridiem = time_text.upper().endswith(("AM", "PM"))
+        time_text = re.sub(r"\s*(AM|PM)$", lambda suffix: " " + suffix[1].upper(), time_text, flags=re.IGNORECASE)
         year_format = "%Y" if len(date_text.rsplit("/", 1)[-1]) == 4 else "%y"
-        time_format = "%H:%M:%S" if time_text.count(":") == 2 else "%H:%M"
-        sent_at = datetime.strptime(f"{date_text} {time_text}", f"%d/%m/{year_format} {time_format}").replace(
+        time_format = ("%I" if has_meridiem else "%H") + (":%M:%S" if time_text.count(":") == 2 else ":%M")
+        if has_meridiem:
+            time_format += " %p"
+        sent_at = datetime.strptime(f"{date_text} {time_text}", f"{date_pattern}/{year_format} {time_format}").replace(
             tzinfo=zone
         )
         messages.append(

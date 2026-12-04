@@ -25,12 +25,7 @@ def prepare_dashboard_dataframe(data: pd.DataFrame) -> pd.DataFrame:
     df["exercicio"] = df["exercicio"].replace(EXERCISE_LABELS)
     df["tipo"] = df["tipo"].replace(TYPE_LABELS)
     df["volume"] = df["peso_kg"] * df["repeticoes"]
-    df["estimativa_1rm"] = estimate_epley_1rm(df["peso_kg"], df["repeticoes"])
     df["semana"] = df["data"].dt.to_period("W-SUN").dt.start_time
     df["mes"] = df["data"].dt.to_period("M").dt.to_timestamp()
     df["exercicio_tipo"] = df["exercicio"] + " - " + df["tipo"]
     return df
-
-
-def estimate_epley_1rm(weight_kg, reps):
-    return weight_kg * (1 + reps / 30)
