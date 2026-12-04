@@ -1,0 +1,29 @@
+name: Backup criptografado da Academia
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * *"
+permissions:
+  contents: read
+concurrency:
+  group: cloud-backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv --directory backend sync --locked --group backup --no-dev
+      - name: Exportar public e criptografar
+        working-directory: backend
+        run: uv run --locked --group backup --no-dev python -m gym_tracker.cloud_backup --docker
+        env:
+          GYM_DATABASE_URL: ${{ secrets.GYM_DATABASE_URL }}
+          GYM_BACKUP_KEY: ${{ secrets.GYM_BACKUP_KEY }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: academia-backup-${{ github.run_id }}
+          path: local_backups/cloud/*.fernet*
+          if-no-files-found: error
+          retention-days: 30

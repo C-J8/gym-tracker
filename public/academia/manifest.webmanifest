@@ -1,0 +1,26 @@
+{
+  "id": "/academia",
+  "name": "Academia",
+  "short_name": "Academia",
+  "description": "Seus treinos, do seu jeito",
+  "lang": "pt-BR",
+  "start_url": "/academia?source=homescreen",
+  "scope": "/academia",
+  "display": "standalone",
+  "background_color": "#17191f",
+  "theme_color": "#17191f",
+  "icons": [
+    {
+      "src": "/academia/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/academia/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

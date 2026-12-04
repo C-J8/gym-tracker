@@ -1,0 +1,875 @@
+[
+  {
+    "key": "inclinado-maquina",
+    "name": "Supino inclinado",
+    "equipment": "Máquina com anilha",
+    "group": "Peito",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "inclinado-halter",
+    "name": "Supino inclinado",
+    "equipment": "Halter",
+    "group": "Peito",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "supino-reto-halter",
+    "name": "Supino reto",
+    "equipment": "Halter",
+    "group": "Peito",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "crucifixo-maquina",
+    "name": "Crucifixo",
+    "equipment": "Máquina",
+    "group": "Peito",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "puxada-alta",
+    "name": "Puxada alta",
+    "equipment": "Cabo/polia",
+    "group": "Costas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "puxada-baixa",
+    "name": "Puxada baixa",
+    "equipment": "Cabo/polia",
+    "group": "Costas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "biceps-maquina",
+    "name": "Bíceps máquina",
+    "equipment": "Máquina",
+    "group": "Bíceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "triceps-corda",
+    "name": "Tríceps corda",
+    "equipment": "Cabo/polia",
+    "group": "Tríceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "extensora",
+    "name": "Extensora",
+    "equipment": "Máquina",
+    "group": "Pernas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "flexora",
+    "name": "Flexora",
+    "equipment": "Máquina",
+    "group": "Pernas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "lateral-maquina",
+    "name": "Elevação lateral",
+    "equipment": "Máquina",
+    "group": "Ombros",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "lateral-cabo",
+    "name": "Elevação lateral",
+    "equipment": "Cabo/polia",
+    "group": "Ombros",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "abdominal-corpo",
+    "name": "Abdominal",
+    "equipment": "Peso corporal",
+    "group": "Abdômen",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "adicional"
+  },
+  {
+    "key": "supino-reto-barra",
+    "name": "Supino reto",
+    "equipment": "Barra",
+    "group": "Peito",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "supino-reto-maquina",
+    "name": "Supino reto",
+    "equipment": "Máquina",
+    "group": "Peito",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "supino-reto-anilha",
+    "name": "Supino reto",
+    "equipment": "Máquina com anilha",
+    "group": "Peito",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "inclinado-barra",
+    "name": "Supino inclinado",
+    "equipment": "Barra",
+    "group": "Peito",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "declinado-barra",
+    "name": "Supino declinado",
+    "equipment": "Barra",
+    "group": "Peito",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "declinado-halter",
+    "name": "Supino declinado",
+    "equipment": "Halter",
+    "group": "Peito",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "crucifixo-halter",
+    "name": "Crucifixo",
+    "equipment": "Halter",
+    "group": "Peito",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "crucifixo-cabo",
+    "name": "Crucifixo",
+    "equipment": "Cabo/polia",
+    "group": "Peito",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "flexao-corpo",
+    "name": "Flexão",
+    "equipment": "Peso corporal",
+    "group": "Peito",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "adicional"
+  },
+  {
+    "key": "press-peito-triceps",
+    "name": "Press peito/tríceps",
+    "equipment": "Máquina",
+    "group": "Peito",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "remada-curvada-barra",
+    "name": "Remada curvada",
+    "equipment": "Barra",
+    "group": "Costas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "remada-unilateral-halter",
+    "name": "Remada unilateral",
+    "equipment": "Halter",
+    "group": "Costas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "remada-cavalinho-barra",
+    "name": "Remada cavalinho",
+    "equipment": "Barra T",
+    "group": "Costas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "remada-cavalinho-maquina",
+    "name": "Remada cavalinho",
+    "equipment": "Máquina",
+    "group": "Costas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "puxada-alta-anilha",
+    "name": "Puxada alta",
+    "equipment": "Máquina com anilha",
+    "group": "Costas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "puxada-lateral-cabo",
+    "name": "Puxada lateral",
+    "equipment": "Cabo/polia",
+    "group": "Costas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "barra-fixa",
+    "name": "Barra fixa",
+    "equipment": "Peso corporal",
+    "group": "Costas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "adicional"
+  },
+  {
+    "key": "crucifixo-costas",
+    "name": "Crucifixo costas",
+    "equipment": "Máquina",
+    "group": "Costas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "desenvolvimento-halter",
+    "name": "Desenvolvimento",
+    "equipment": "Halter",
+    "group": "Ombros",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "desenvolvimento-barra",
+    "name": "Desenvolvimento",
+    "equipment": "Barra",
+    "group": "Ombros",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "desenvolvimento-maquina",
+    "name": "Desenvolvimento",
+    "equipment": "Máquina",
+    "group": "Ombros",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "desenvolvimento-arnold",
+    "name": "Desenvolvimento Arnold",
+    "equipment": "Halter",
+    "group": "Ombros",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "lateral-halter",
+    "name": "Elevação lateral",
+    "equipment": "Halter",
+    "group": "Ombros",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "frontal-halter",
+    "name": "Elevação frontal",
+    "equipment": "Halter",
+    "group": "Ombros",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "frontal-cabo",
+    "name": "Elevação frontal",
+    "equipment": "Cabo/polia",
+    "group": "Ombros",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "frontal-barra",
+    "name": "Elevação frontal",
+    "equipment": "Barra",
+    "group": "Ombros",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "frontal-maquina",
+    "name": "Elevação frontal",
+    "equipment": "Máquina",
+    "group": "Ombros",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "crucifixo-inverso-maquina",
+    "name": "Crucifixo inverso",
+    "equipment": "Máquina",
+    "group": "Ombros",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "crucifixo-inverso-cabo",
+    "name": "Crucifixo inverso",
+    "equipment": "Cabo/polia",
+    "group": "Ombros",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "crucifixo-inverso-halter",
+    "name": "Crucifixo inverso",
+    "equipment": "Halter",
+    "group": "Ombros",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "rosca-direta-barra",
+    "name": "Rosca direta",
+    "equipment": "Barra",
+    "group": "Bíceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "rosca-alternada",
+    "name": "Rosca alternada",
+    "equipment": "Halter",
+    "group": "Bíceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "rosca-martelo-halter",
+    "name": "Rosca martelo",
+    "equipment": "Halter",
+    "group": "Bíceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "rosca-martelo-cabo",
+    "name": "Rosca martelo",
+    "equipment": "Cabo/polia",
+    "group": "Bíceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "rosca-martelo-maquina",
+    "name": "Rosca martelo",
+    "equipment": "Máquina",
+    "group": "Bíceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "rosca-scott-barra",
+    "name": "Rosca Scott",
+    "equipment": "Barra",
+    "group": "Bíceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "rosca-scott-halter",
+    "name": "Rosca Scott",
+    "equipment": "Halter",
+    "group": "Bíceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "rosca-concentrada",
+    "name": "Rosca concentrada",
+    "equipment": "Halter",
+    "group": "Bíceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "rosca-corda",
+    "name": "Rosca com corda",
+    "equipment": "Cabo/polia",
+    "group": "Bíceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "rosca-zottman",
+    "name": "Rosca Zottman",
+    "equipment": "Halter",
+    "group": "Bíceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "triceps-barra-cabo",
+    "name": "Tríceps barra",
+    "equipment": "Cabo/polia",
+    "group": "Tríceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "triceps-unilateral",
+    "name": "Tríceps unilateral",
+    "equipment": "Cabo/polia",
+    "group": "Tríceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "triceps-frances",
+    "name": "Tríceps francês",
+    "equipment": "Halter",
+    "group": "Tríceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "triceps-corda-acima",
+    "name": "Tríceps corda acima da cabeça",
+    "equipment": "Cabo/polia",
+    "group": "Tríceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "triceps-testa-barra",
+    "name": "Tríceps testa",
+    "equipment": "Barra",
+    "group": "Tríceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "triceps-testa-halter",
+    "name": "Tríceps testa",
+    "equipment": "Halter",
+    "group": "Tríceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "triceps-coice-halter",
+    "name": "Tríceps coice",
+    "equipment": "Halter",
+    "group": "Tríceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "triceps-coice-cabo",
+    "name": "Tríceps coice",
+    "equipment": "Cabo/polia",
+    "group": "Tríceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "paralelas",
+    "name": "Paralelas",
+    "equipment": "Peso corporal",
+    "group": "Tríceps",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "adicional"
+  },
+  {
+    "key": "agachamento-livre",
+    "name": "Agachamento livre",
+    "equipment": "Barra",
+    "group": "Pernas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "agachamento-smith",
+    "name": "Agachamento no Smith",
+    "equipment": "Smith",
+    "group": "Pernas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "hack-squat",
+    "name": "Hack squat",
+    "equipment": "Máquina",
+    "group": "Pernas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "leg-press-45",
+    "name": "Leg press 45°",
+    "equipment": "Máquina",
+    "group": "Pernas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "leg-press-horizontal",
+    "name": "Leg press horizontal",
+    "equipment": "Máquina",
+    "group": "Pernas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "adutora",
+    "name": "Adutora",
+    "equipment": "Máquina",
+    "group": "Pernas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "abdutora",
+    "name": "Abdutora",
+    "equipment": "Máquina",
+    "group": "Pernas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "afundo-halter",
+    "name": "Afundo",
+    "equipment": "Halter",
+    "group": "Pernas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "bulgaro-halter",
+    "name": "Agachamento búlgaro",
+    "equipment": "Halter",
+    "group": "Pernas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "stiff-barra",
+    "name": "Stiff",
+    "equipment": "Barra",
+    "group": "Pernas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "stiff-halter",
+    "name": "Stiff",
+    "equipment": "Halter",
+    "group": "Pernas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "pelvica-barra",
+    "name": "Elevação pélvica",
+    "equipment": "Barra",
+    "group": "Pernas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "pelvica-maquina",
+    "name": "Elevação pélvica",
+    "equipment": "Máquina",
+    "group": "Pernas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "panturrilha-em-pe",
+    "name": "Panturrilha em pé",
+    "equipment": "Máquina",
+    "group": "Pernas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "panturrilha-sentada",
+    "name": "Panturrilha sentada",
+    "equipment": "Máquina",
+    "group": "Pernas",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "antebraco-cima",
+    "name": "Antebraço cima",
+    "equipment": "Cabo/polia",
+    "group": "Antebraço",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "antebraco-puxada",
+    "name": "Antebraço puxada",
+    "equipment": "Cabo/polia",
+    "group": "Antebraço",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "flexao-punho",
+    "name": "Flexão de punho",
+    "equipment": "Halter",
+    "group": "Antebraço",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "extensao-punho",
+    "name": "Extensão de punho",
+    "equipment": "Halter",
+    "group": "Antebraço",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "por_halter"
+  },
+  {
+    "key": "rosca-inversa-barra",
+    "name": "Rosca inversa",
+    "equipment": "Barra",
+    "group": "Antebraço",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "rosca-inversa-cabo",
+    "name": "Rosca inversa",
+    "equipment": "Cabo/polia",
+    "group": "Antebraço",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "abdominal-maquina",
+    "name": "Abdominal",
+    "equipment": "Máquina",
+    "group": "Abdômen",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "abdominal-cabo",
+    "name": "Abdominal",
+    "equipment": "Cabo/polia",
+    "group": "Abdômen",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "total"
+  },
+  {
+    "key": "abdominal-infra-solo",
+    "name": "Abdominal infra no solo",
+    "equipment": "Peso corporal",
+    "group": "Abdômen",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "adicional"
+  },
+  {
+    "key": "elevacao-pernas-barra",
+    "name": "Elevação de pernas na barra",
+    "equipment": "Peso corporal",
+    "group": "Abdômen",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "adicional"
+  },
+  {
+    "key": "abdominal-bicicleta",
+    "name": "Abdominal bicicleta",
+    "equipment": "Peso corporal",
+    "group": "Abdômen",
+    "tracking": "strength",
+    "distance": false,
+    "load_basis": "adicional"
+  },
+  {
+    "key": "prancha",
+    "name": "Prancha",
+    "equipment": "Peso corporal",
+    "group": "Abdômen",
+    "tracking": "duration",
+    "distance": false,
+    "load_basis": "tempo"
+  },
+  {
+    "key": "caminhada",
+    "name": "Caminhada",
+    "equipment": "Ao ar livre",
+    "group": "Cardio",
+    "tracking": "cardio",
+    "distance": true,
+    "load_basis": "tempo"
+  },
+  {
+    "key": "corrida",
+    "name": "Corrida",
+    "equipment": "Ao ar livre",
+    "group": "Cardio",
+    "tracking": "cardio",
+    "distance": true,
+    "load_basis": "tempo"
+  },
+  {
+    "key": "esteira",
+    "name": "Esteira",
+    "equipment": "Máquina",
+    "group": "Cardio",
+    "tracking": "cardio",
+    "distance": true,
+    "load_basis": "tempo"
+  },
+  {
+    "key": "bicicleta",
+    "name": "Bicicleta",
+    "equipment": "Bicicleta ergométrica",
+    "group": "Cardio",
+    "tracking": "cardio",
+    "distance": true,
+    "load_basis": "tempo"
+  },
+  {
+    "key": "eliptico",
+    "name": "Elíptico",
+    "equipment": "Máquina",
+    "group": "Cardio",
+    "tracking": "cardio",
+    "distance": true,
+    "load_basis": "tempo"
+  },
+  {
+    "key": "escada",
+    "name": "Escada",
+    "equipment": "Máquina",
+    "group": "Cardio",
+    "tracking": "cardio",
+    "distance": false,
+    "load_basis": "tempo"
+  },
+  {
+    "key": "remo-ergometrico",
+    "name": "Remo ergométrico",
+    "equipment": "Máquina",
+    "group": "Cardio",
+    "tracking": "cardio",
+    "distance": true,
+    "load_basis": "tempo"
+  },
+  {
+    "key": "pular-corda",
+    "name": "Pular corda",
+    "equipment": "Corda",
+    "group": "Cardio",
+    "tracking": "cardio",
+    "distance": false,
+    "load_basis": "tempo"
+  }
+]

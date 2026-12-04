@@ -1,0 +1,778 @@
+.gym-app {
+  --gym-bg: #17191f;
+  --gym-surface: #22262f;
+  --gym-input: #2b303b;
+  --gym-border: #383e4c;
+  --gym-text: #f3f5f9;
+  --gym-muted: #b1b9c8;
+  --gym-mint: #8ce2b4;
+  background: var(--gym-bg);
+  color: var(--gym-text);
+  min-height: 100dvh;
+  font-family: Arial, Helvetica, sans-serif;
+  color-scheme: dark;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+body:has(.gym-app) {
+  background: #17191f;
+}
+.gym-app * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.gym-app p {
+  color: var(--gym-muted);
+  margin: 0.5rem 0;
+  line-height: 1.6;
+}
+.gym-app h1 {
+  color: var(--gym-text);
+  font-size: clamp(1.75rem, 6vw, 2.2rem);
+  margin: 0.3rem 0 0.7rem;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.gym-app h2 {
+  font-size: 1.2rem;
+  margin: 0 0 0.5rem;
+  line-height: 1.35;
+}
+.gym-app h3 {
+  font-size: 1.1rem;
+  margin: 0.5rem 0;
+}
+.gym-shell {
+  max-width: 34rem;
+  margin: auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.gym-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.25rem 1.35rem;
+  border: 0;
+  background: var(--gym-bg);
+}
+.gym-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.gym-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.7rem;
+  background: var(--gym-mint);
+  color: #14271e;
+  font-weight: 800;
+}
+.gym-account {
+  font-size: 0.875rem;
+  color: var(--gym-muted);
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.gym-app a {
+  color: var(--gym-mint);
+}
+.gym-main {
+  padding: 1rem 1.35rem 2rem;
+  flex: 1;
+}
+.gym-stack,
+.gym-form,
+.gym-fieldset {
+  display: grid;
+  gap: 1.25rem;
+}
+.gym-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.gym-login {
+  padding-top: 2.5rem;
+}
+.gym-login .gym-form {
+  margin-top: 2rem;
+}
+.gym-login-actions {
+  display: grid;
+  gap: 0.75rem;
+}
+.gym-sync-overview {
+  display: grid;
+  gap: 0.65rem;
+  width: 100%;
+  color: var(--gym-text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.gym-sync-overview > span {
+  font-size: 0.875rem;
+  color: var(--gym-muted);
+  line-height: 1.5;
+}
+.gym-sync-overview .gym-sync-link {
+  color: var(--gym-mint);
+}
+.gym-local-record + .gym-local-record {
+  border-top: 1px solid var(--gym-border);
+  padding-top: 1rem;
+}
+.gym-group-card {
+  display: grid;
+  width: 100%;
+  gap: 0.6rem;
+  color: var(--gym-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.gym-group-card > strong {
+  font-size: 1.2rem;
+}
+.gym-group-card > span {
+  font-size: 0.875rem;
+  color: var(--gym-muted);
+}
+.gym-group-card > .gym-group-link {
+  color: var(--gym-mint);
+}
+.gym-group-members {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 0.9rem;
+}
+.gym-group-members li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+.gym-group-members li > div {
+  display: grid;
+  gap: 0.25rem;
+  overflow-wrap: anywhere;
+}
+.gym-group-members li > strong {
+  flex-shrink: 0;
+  color: var(--gym-mint);
+}
+.gym-group-members small,
+.gym-checkin time {
+  color: var(--gym-muted);
+  font-size: 0.875rem;
+}
+.gym-checkin h3 {
+  overflow-wrap: anywhere;
+}
+.gym-group-note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.gym-event-dates {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+.gym-app progress {
+  width: 100%;
+  max-width: 100%;
+  height: 0.65rem;
+  accent-color: var(--gym-mint);
+  appearance: none;
+  border: 0;
+  border-radius: 1rem;
+  background: var(--gym-input);
+  overflow: hidden;
+}
+.gym-app progress::-webkit-progress-bar {
+  background: var(--gym-input);
+}
+.gym-app progress::-webkit-progress-value {
+  background: var(--gym-mint);
+  border-radius: 1rem;
+}
+.gym-app progress::-moz-progress-bar {
+  background: var(--gym-mint);
+  border-radius: 1rem;
+}
+.gym-app .gym-checkbox-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.gym-app .gym-checkbox-label input {
+  width: 1.2rem;
+  height: 1.2rem;
+  flex-shrink: 0;
+}
+.gym-week-navigation {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+}
+.gym-week-navigation strong {
+  text-align: center;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.gym-week-days {
+  display: grid;
+  gap: 0.85rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.gym-week-copy {
+  overflow-wrap: anywhere;
+}
+.gym-agenda-day.today {
+  border-color: var(--gym-mint);
+}
+.gym-agenda-heading {
+  display: grid;
+  width: 100%;
+  gap: 0.6rem;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--gym-text);
+  text-align: left;
+  cursor: pointer;
+}
+.gym-agenda-heading > :first-child {
+  color: var(--gym-muted);
+  font-size: 0.875rem;
+}
+.gym-plan-state {
+  justify-self: start;
+  background: #3b3024;
+  color: #f8b56d;
+  border-radius: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.8rem;
+}
+.gym-plan-state.completed {
+  background: #23372e;
+  color: var(--gym-mint);
+}
+.gym-agenda-details {
+  margin-top: 1rem;
+}
+.gym-app-update {
+  margin-bottom: 1.25rem;
+  border-color: #395447;
+}
+.gym-previous {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--gym-border);
+  border-radius: 0.8rem;
+  background: var(--gym-input);
+  font-size: 0.875rem;
+}
+.gym-previous ol {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.gym-app .gym-eyebrow {
+  font-size: 0.875rem;
+  letter-spacing: 0.02em;
+  color: var(--gym-mint);
+  margin: 0 0 0.4rem;
+}
+.gym-card {
+  border: 1px solid var(--gym-border);
+  background: var(--gym-surface);
+  border-radius: 1.15rem;
+  padding: 1.15rem;
+  overflow-wrap: anywhere;
+}
+.gym-card-button {
+  display: grid;
+  width: 100%;
+  gap: 0.7rem;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.gym-card-button > strong {
+  font-size: 1.15rem;
+}
+.gym-card-button > span:last-child {
+  font-size: 0.875rem;
+  color: var(--gym-muted);
+}
+.gym-hero {
+  background: #23372e;
+  border: 1px solid #395447;
+  padding: 1.4rem;
+  border-radius: 1.25rem;
+  display: grid;
+  gap: 1.25rem;
+}
+.gym-hero h2 {
+  font-size: 1.6rem;
+}
+.gym-hero p {
+  color: #ccded3;
+}
+.gym-resume {
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.gym-primary,
+.gym-secondary,
+.gym-danger {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 2.8rem;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.8rem;
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-align: center;
+  text-decoration: none;
+}
+.gym-primary {
+  background: var(--gym-mint);
+  color: #14271e;
+}
+.gym-register-button {
+  background: #80b7ff;
+  color: #17263d;
+}
+.gym-secondary {
+  background: var(--gym-input);
+  border-color: var(--gym-border);
+  color: var(--gym-text) !important;
+}
+.gym-danger {
+  background: #663136;
+  color: #ffdddd;
+  border-color: #9b535a;
+}
+.gym-app button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.gym-text-button,
+.gym-back {
+  border: 0;
+  background: none;
+  color: var(--gym-mint);
+  font: inherit;
+  padding: 0.6rem 0;
+  text-align: left;
+  cursor: pointer;
+  min-height: 2.75rem;
+}
+.gym-back {
+  color: #f8b56d;
+  margin-bottom: 1rem;
+}
+.gym-danger-text {
+  color: #f6a6a6;
+}
+.gym-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+}
+.gym-actions > .gym-primary,
+.gym-actions > .gym-secondary {
+  flex: 1;
+}
+.gym-small-actions {
+  margin-bottom: 0.7rem;
+}
+.gym-small-actions .gym-secondary {
+  flex: none;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+}
+.gym-app label {
+  display: grid;
+  gap: 0.5rem;
+  font-size: 0.875rem;
+  color: var(--gym-muted);
+}
+.gym-app input,
+.gym-app textarea,
+.gym-app select {
+  font-size: 1rem;
+  color: var(--gym-text);
+  background: var(--gym-input);
+  border: 1px solid var(--gym-border);
+  border-radius: 0.8rem;
+  padding: 0.75rem;
+  width: 100%;
+  min-height: 2.8rem;
+}
+.gym-app select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #b1b9c8 50%),
+    linear-gradient(135deg, #b1b9c8 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) 50%,
+    calc(100% - 13px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 2.2rem;
+  text-overflow: ellipsis;
+}
+.gym-app input::placeholder,
+.gym-app textarea::placeholder {
+  color: #acb5c4;
+}
+.gym-app .gym-muted {
+  color: var(--gym-muted);
+  font-size: 0.875rem;
+}
+.gym-muscles {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.gym-muscle {
+  display: inline-block;
+  background: #303540;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.45rem;
+  font-size: 0.875rem;
+}
+.gym-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.gym-stats > button {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.8rem 0.5rem;
+  background: var(--gym-surface);
+  border-radius: 0.8rem;
+  text-align: center;
+  border: 1px solid var(--gym-border);
+  color: var(--gym-text);
+  font: inherit;
+  cursor: pointer;
+}
+.gym-stats > button:hover {
+  background: var(--gym-input);
+}
+.gym-stats > button:focus-visible {
+  outline: 2px solid var(--gym-mint);
+  outline-offset: 3px;
+}
+.gym-stats strong {
+  font-size: 1.7rem;
+}
+.gym-stats span {
+  color: var(--gym-muted);
+  font-size: 0.875rem;
+}
+.gym-heading-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.7rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.gym-heading-row h2 {
+  margin: 0;
+}
+.gym-session-meta {
+  display: flex;
+  gap: 1rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--gym-muted);
+  font-size: 0.875rem;
+}
+.gym-set {
+  display: grid;
+  grid-template-columns: 1.3rem minmax(0, 1fr) 2.8rem;
+  gap: 0.6rem;
+  align-items: end;
+  padding: 0.7rem 0;
+}
+.gym-set-fields {
+  display: flex;
+  gap: 0.5rem;
+}
+.gym-set-fields > label {
+  flex: 1;
+}
+.gym-set-fields input {
+  text-align: center;
+  padding-inline: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.gym-set-number {
+  align-self: end;
+  display: grid;
+  place-items: center;
+  height: 2.8rem;
+  color: var(--gym-muted);
+}
+.gym-set.done .gym-set-number {
+  color: var(--gym-mint);
+}
+.gym-app .gym-done {
+  position: relative;
+  display: grid;
+  width: 2.8rem;
+  height: 2.8rem;
+}
+.gym-done input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.gym-done span {
+  display: grid;
+  place-items: center;
+  font-size: 1.3rem;
+  border-radius: 0.65rem;
+  border: 1px solid #4c5361;
+  background: var(--gym-input);
+  color: #9ca7b8;
+  pointer-events: none;
+}
+.gym-done input:checked + span {
+  background: var(--gym-mint);
+  color: #14271e;
+  border-color: var(--gym-mint);
+}
+.gym-done input:focus-visible + span {
+  outline: 3px solid #80b7ff;
+  outline-offset: 2px;
+}
+.gym-remove {
+  width: 2.8rem;
+  height: 2.8rem;
+  border: 1px solid var(--gym-border);
+  color: var(--gym-muted);
+  background: var(--gym-input);
+  border-radius: 0.65rem;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+.gym-rest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.1rem;
+  border: 1px solid var(--gym-border);
+  border-radius: 1rem;
+  background: var(--gym-surface);
+}
+.gym-rest > div {
+  display: grid;
+  gap: 0.4rem;
+}
+.gym-rest span {
+  color: var(--gym-muted);
+  font-size: 0.875rem;
+}
+.gym-rest strong {
+  font-size: 1.8rem;
+  font-variant-numeric: tabular-nums;
+}
+.gym-app .gym-rest-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+  gap: 1rem;
+}
+.gym-rest-field input {
+  max-width: 6rem;
+}
+.gym-alert,
+.gym-sync,
+.gym-notice {
+  padding: 0.9rem 1rem;
+  border: 1px solid #80574c;
+  background: #392d29;
+  color: #f8d1bb;
+  border-radius: 0.8rem;
+  line-height: 1.5;
+  margin-bottom: 1.2rem;
+  overflow-wrap: anywhere;
+}
+.gym-alert p {
+  color: inherit;
+}
+.gym-notice {
+  color: #c5efd8 !important;
+  background: #23372e;
+  border-color: #395447;
+}
+.gym-sync {
+  font-size: 0.875rem;
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+.gym-sync p {
+  flex-basis: 100%;
+}
+.gym-sync.saved {
+  color: #bde8d0;
+  background: #202c27;
+  border-color: #35473e;
+}
+.gym-sync button {
+  background: var(--gym-input);
+  border: 1px solid var(--gym-border);
+  color: var(--gym-text);
+  border-radius: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  font: inherit;
+  cursor: pointer;
+}
+.gym-empty {
+  padding: 1rem 0;
+}
+.gym-bottom-nav {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  position: sticky;
+  bottom: 0;
+  gap: 0.2rem;
+  background: var(--gym-bg);
+  border-top: 1px solid var(--gym-border);
+  padding: 0.5rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
+  z-index: 2;
+}
+.gym-bottom-nav button {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0.5rem 0.125rem;
+  min-width: 0;
+  min-height: 3.5rem;
+  border: 0;
+  border-radius: 0.65rem;
+  font: inherit;
+  font-size: 0.75rem;
+  background: none;
+  color: var(--gym-muted);
+  cursor: pointer;
+}
+.gym-bottom-nav button > span {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+.gym-bottom-nav button[aria-current] {
+  color: var(--gym-mint);
+  background: #24322b;
+}
+.gym-recorded-sets {
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.6rem;
+}
+.gym-recorded-sets li {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--gym-border);
+  font-size: 0.875rem;
+}
+.gym-recorded-sets li span {
+  color: var(--gym-muted);
+}
+.gym-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-block: 1rem;
+}
+.gym-chart-legend {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+  color: var(--gym-muted);
+}
+.gym-chart-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.gym-chart-legend i {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+}
+.gym-insights {
+  padding-inline: 0.25rem;
+}
+@media (max-width: 360px) {
+  .gym-header {
+    padding: 1rem;
+  }
+  .gym-main {
+    padding-inline: 1rem;
+  }
+  .gym-card {
+    padding: 0.9rem;
+  }
+  .gym-set {
+    gap: 0.4rem;
+    grid-template-columns: 1rem minmax(0, 1fr) 2.8rem;
+  }
+  .gym-set-fields {
+    gap: 0.35rem;
+  }
+  .gym-set-fields label {
+    font-size: 0.8rem;
+  }
+  .gym-stats {
+    grid-template-columns: 1fr;
+  }
+  .gym-stats > button {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: 1rem;
+  }
+}

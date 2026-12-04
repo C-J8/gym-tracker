@@ -1,0 +1,22 @@
+# The database is an independent Supabase Free project, configured privately.
+services:
+  - type: web
+    name: academia-piloto
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerfilePath: ./deployment/gym/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/academia/health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: GYM_DATABASE_URL
+        sync: false
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=192
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: MALLOC_ARENA_MAX
+        value: "2"

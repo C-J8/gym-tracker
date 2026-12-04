@@ -1,0 +1,47 @@
+{
+  "name": "academia",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "app:open": "node scripts/gym-app.mjs open",
+    "app:stop": "node scripts/gym-app.mjs stop",
+    "app:status": "node scripts/gym-app.mjs status",
+    "app:password": "node scripts/gym-password.mjs",
+    "gym:install": "uv --directory backend sync --locked --all-extras --all-groups",
+    "gym:test": "uv --directory backend run --all-extras pytest",
+    "gym:lint": "uv --directory backend run ruff check .",
+    "gym:format:check": "uv --directory backend run ruff format --check .",
+    "dev": "next dev",
+    "build": "node scripts/build-gym-web.mjs",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "next typegen && tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "npm run test:unit",
+    "test:unit": "vitest run --config vitest.unit.config.mts && node --test scripts/local/gym-sharing.test.mjs",
+    "test:browser": "node scripts/test-gym-browser.mjs"
+  },
+  "dependencies": {
+    "next": "^16.4.6",
+    "react": "19.2.4",
+    "react-dom": "19.2.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "dotenv": "^17.2.3",
+    "eslint": "^9",
+    "eslint-config-next": "^16.4.6",
+    "prettier": "^3.9.6",
+    "tailwindcss": "^4",
+    "tsx": "^4.20.6",
+    "typescript": "^5",
+    "vitest": "^4.1.10"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.0"
+  }
+}

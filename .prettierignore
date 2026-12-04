@@ -1,0 +1,11 @@
+.next
+.next-daily
+.next-gym
+.next-gym-test
+.planner
+backups
+node_modules
+src/generated
+package-lock.json
+backend
+local_backups
