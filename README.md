@@ -53,6 +53,11 @@ Não versione `.env`, exportações do WhatsApp, históricos pessoais, dumps ou 
 Eles permanecem privados. O histórico local anterior à separação foi preservado em
 arquivos de recuperação, fora deste repositório.
 
+As branches foram limpas dos dados pessoais anteriores. Referências antigas de
+pull requests e caches podem preservar commits anteriores; sua remoção depende
+da análise do suporte do GitHub. Consulte as
+[limitações da limpeza de histórico](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
+
 O Render deve acompanhar este repositório, branch `main`, com Dockerfile
 `deployment/gym/Dockerfile`, plano Free e deploy manual. A conexão do banco fica
 somente em `GYM_DATABASE_URL`, no painel privado do Render. Consulte

@@ -35,7 +35,7 @@ os novos treinos devem ser registrados na versão publicada.
 1. Execute as verificações e confira o CI do commit enviado à branch `main`.
 2. Faça uma [cópia local do banco](../../docs/local-backup.md).
 3. No serviço existente, use **Manual Deploy → Deploy latest commit**.
-4. Aguarde **Live** e confira a página, `/api/academia/health`, `/api/app-version`,
+4. Aguarde **Live** e confira a página, `/api/academia/health`, `/academia/version.json`,
    login e histórico.
 
 O contêiner aplica migrations ao iniciar e prepara o catálogo. Não recria o banco
