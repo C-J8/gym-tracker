@@ -19,7 +19,7 @@ jobs:
         working-directory: backend
         run: uv run --locked --group backup --no-dev python -m gym_tracker.cloud_backup --docker
         env:
-          GYM_DATABASE_URL: ${{ secrets.GYM_DATABASE_URL }}
+          GYM_DATABASE_URL: ${{ secrets.GYM_BACKUP_URL || secrets.GYM_DATABASE_URL }}
           GYM_BACKUP_KEY: ${{ secrets.GYM_BACKUP_KEY }}
       - uses: actions/upload-artifact@v4
         with:

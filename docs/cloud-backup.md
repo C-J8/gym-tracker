@@ -10,7 +10,8 @@ com pg_dump 17 e criptografa o arquivo antes de enviá-lo como artifact. A reten
 Para ativar, configure no repositório `gym-tracker`, em Settings > Secrets and
 variables > Actions:
 
-- `GYM_DATABASE_URL`: conexão do Supabase Session pooler, com `sslmode=require`.
+- `GYM_BACKUP_URL`: conexão do Supabase Session pooler, com `sslmode=require`.
+  O nome `GYM_DATABASE_URL` também é aceito para a conexão.
 - `GYM_BACKUP_KEY`: chave Fernet de 32 bytes, codificada em base64 URL-safe.
 
 Guarde uma cópia da chave fora do GitHub: perder a chave impede a restauração.
