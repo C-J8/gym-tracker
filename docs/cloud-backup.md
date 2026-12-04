@@ -19,6 +19,8 @@ Nunca coloque a chave ou a conexão em issues, commits ou mensagens.
 
 Execute o workflow manualmente e confira o artifact antes de considerar a rotina
 ativa. A configuração dos arquivos, isoladamente, não comprova que houve backup.
+O envio exige autorização do responsável pelos dados e a variável de repositório
+`CLOUD_BACKUP_ENABLED=true`. Sem essa variável, nenhuma cópia é enviada.
 
 Para executar localmente com as variáveis já configuradas no ambiente privado:
 
