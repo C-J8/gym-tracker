@@ -125,7 +125,7 @@ try {
               "MALLOC_ARENA_MAX=2",
             ]
           : []),
-        process.env.GYM_TEST_IMAGE || "academia-mobile:pilot",
+        process.env.GYM_TEST_IMAGE || "academia-mobile:separated",
       ],
       root,
       process.env,
