@@ -36,7 +36,6 @@ def test_cloud_dump_is_encrypted_before_persisting_and_credentials_stay_out_of_a
 @pytest.mark.parametrize(
     "url",
     [
-        "postgresql://example:password@pooler.example/postgres",
         "postgresql://example:password@pooler.example/postgres?sslmode=disable",
         "postgresql://example:password@pooler.example/postgres?sslmode=require&host=other.example",
     ],
@@ -44,3 +43,7 @@ def test_cloud_dump_is_encrypted_before_persisting_and_credentials_stay_out_of_a
 def test_cloud_backup_requires_tls_and_refuses_connection_overrides(url):
     with pytest.raises(ValueError, match="sslmode"):
         backup_environment(url)
+
+
+def test_cloud_backup_enforces_tls_when_the_uri_omits_sslmode():
+    assert backup_environment("postgresql://example:password@pooler.example/postgres")["PGSSLMODE"] == "require"

@@ -1,6 +1,7 @@
 .git
 .agents
 .codex
+.tools
 .env*
 **/.env*
 node_modules

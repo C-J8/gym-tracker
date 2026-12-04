@@ -20,7 +20,7 @@ def backup_environment(database: str) -> dict[str, str]:
         or not url.database
         or not url.username
         or not url.password
-        or url.query.get("sslmode") not in {"require", "verify-full"}
+        or url.query.get("sslmode", "require") not in {"require", "verify-full"}
         or set(url.query) - {"sslmode"}
     ):
         raise ValueError("Configure GYM_DATABASE_URL com PostgreSQL e sslmode=require.")
@@ -31,7 +31,7 @@ def backup_environment(database: str) -> dict[str, str]:
         PGDATABASE=url.database,
         PGUSER=url.username,
         PGPASSWORD=url.password,
-        PGSSLMODE=url.query["sslmode"],
+        PGSSLMODE=url.query.get("sslmode", "require"),
     )
     return env
 

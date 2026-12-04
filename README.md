@@ -15,7 +15,8 @@ Este repositório contém somente a Academia. O Planner é mantido em
 - `src/app/`: rotas exclusivas da Academia.
 - `backend/`: API, migrations, testes e ferramentas de importação.
 - `deployment/gym/`: Docker e inicialização no Render.
-- `.github/workflows/`: testes e backup criptografado.
+- `.github/workflows/`: testes de cada alteração.
+- `scripts/`: atalhos e backup criptografado somente local.
 
 ## Desenvolvimento
 
@@ -55,4 +56,4 @@ arquivos de recuperação, fora deste repositório.
 O Render deve acompanhar este repositório, branch `main`, com Dockerfile
 `deployment/gym/Dockerfile`, plano Free e deploy manual. A conexão do banco fica
 somente em `GYM_DATABASE_URL`, no painel privado do Render. Consulte
-[hospedagem](deployment/gym/README.md) e [backup da nuvem](docs/cloud-backup.md).
+[hospedagem](deployment/gym/README.md) e [backup local](docs/local-backup.md).

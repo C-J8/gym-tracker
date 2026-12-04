@@ -201,7 +201,7 @@ export function GymApp({ hosted = false }: { hosted?: boolean }) {
     const person = await gymRequest<Person>("me");
     verifiedOwner.current = person.id;
     const result = await loadGymData(person);
-    const agenda = result.agenda[mondayOf(localDate())];
+    const [agenda] = Object.values(result.agenda);
     const cached = readOfflineData();
     setData((previous) => ({
       ...result,

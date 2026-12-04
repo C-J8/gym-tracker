@@ -5,7 +5,7 @@ const files = execFileSync("git", ["ls-files", "-z"], { encoding: "utf8" })
   .filter(Boolean);
 const forbidden = files.filter(
   (file) =>
-    /(^|\/)(\.planner|local_backups|backups|\.gym-tracker|whatsapp_[^/]*_export)(\/|$)/.test(
+    /(^|\/)(\.planner|\.tools|local_backups|backups|\.gym-tracker|whatsapp_[^/]*_export)(\/|$)/.test(
       file,
     ) ||
     /(^|\/)\.env(?!\.example$)(\..*)?$/.test(file) ||
