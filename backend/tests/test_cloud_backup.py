@@ -24,10 +24,14 @@ def test_cloud_dump_is_encrypted_before_persisting_and_credentials_stay_out_of_a
     result = encrypted_backup(tmp_path, docker=True)
     encrypted = result.read_bytes()
     assert Fernet(key).decrypt(encrypted) == b"PGDMP\x00synthetic"
-    assert "private" not in " ".join(calls[0][0])
+    arguments = " ".join(calls[0][0])
+    assert "private@password" not in arguments
+    assert "private%40password" not in arguments
+    assert "postgresql://" not in arguments
     assert calls[0][1]["env"]["PGPASSWORD"] == "private@password"
     metadata = json.loads(result.with_suffix(result.suffix + ".json").read_text())
     assert metadata["sha256"] == hashlib.sha256(encrypted).hexdigest()
+    assert metadata["schemas"] == ["public", "gym_private"]
     assert not list(tmp_path.glob("*.dump"))
     with pytest.raises(InvalidToken):
         Fernet(Fernet.generate_key()).decrypt(encrypted)
