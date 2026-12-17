@@ -34,6 +34,15 @@ begin
       and w.status='in_progress' and w.deleted_at is null
   ) then
     perform pg_advisory_xact_lock(6120875301941);
+    -- A reminder may have committed while this invocation waited for the lock.
+    if exists (
+      select 1 from public.rest_reminders r
+      join public.access_sessions s on s.token_hash=r.session_hash
+      join public.workouts w on w.id=r.workout_id
+      where not r.cancelled and r.delivered_at is null and r.attempts<4
+        and r.rest_until>now()-interval '2 minutes' and s.expires_at>now()
+        and w.status='in_progress' and w.deleted_at is null
+    ) then return; end if;
     if exists (select 1 from cron.job where jobname='gym-rest-alerts') then
       perform cron.unschedule('gym-rest-alerts');
     end if;
