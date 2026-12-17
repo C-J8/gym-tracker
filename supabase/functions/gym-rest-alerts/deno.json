@@ -1,0 +1,6 @@
+{
+  "imports": {
+    "postgres": "npm:postgres@3.4.8",
+    "web-push": "npm:web-push@4.0.0"
+  }
+}

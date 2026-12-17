@@ -1,5 +1,18 @@
 import type { Variant } from "./workout";
 
+function isMachineCurl(variant: Variant) {
+  const key = (value: string) =>
+    value
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .trim();
+  return (
+    ["biceps", "biceps maquina"].includes(key(variant.exercise)) &&
+    key(variant.equipment) === "maquina"
+  );
+}
+
 function isUnilateralCable(variant: Variant) {
   const name = variant.exercise
     .normalize("NFD")
@@ -19,6 +32,8 @@ export function normalizeCatalog(catalog: Variant[]): Variant[] {
       variant.muscle_group === "Ombro"
         ? { ...variant, muscle_group: "Ombros" }
         : variant;
+    if (isMachineCurl(normalized))
+      return { ...normalized, exercise: "Bíceps máquina" };
     return isUnilateralCable(normalized)
       ? { ...normalized, equipment: "Cabo/polia" }
       : normalized;
@@ -26,9 +41,9 @@ export function normalizeCatalog(catalog: Variant[]): Variant[] {
 }
 
 export function variantKey(variant: Variant): string {
-  return isUnilateralCable(variant)
+  return isUnilateralCable(variant) || isMachineCurl(variant)
     ? JSON.stringify([
-        "triceps-unilateral-cabo",
+        isMachineCurl(variant) ? "biceps-maquina" : "triceps-unilateral-cabo",
         variant.muscle_group,
         variant.load_basis,
         variant.location,

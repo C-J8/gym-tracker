@@ -36,7 +36,8 @@ def test_migrations_apply_from_zero(tmp_path: Path, monkeypatch, filename: str) 
         "parse_reviews",
         "data_revisions",
     } <= tables
-    assert revision == "0011"
+    assert revision == "0012"
+    assert {"notification_settings", "push_subscriptions", "rest_reminders"} <= tables
     assert "scheduled_days" in tables
     assert {"training_groups", "group_members", "group_checkins"} <= tables
     assert {"training_events", "event_participants", "user_preferences"} <= tables

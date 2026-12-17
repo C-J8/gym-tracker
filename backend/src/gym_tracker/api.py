@@ -20,7 +20,7 @@ from sqlalchemy.orm import Session, selectinload
 from gym_tracker.config import Settings, get_settings
 from gym_tracker.models import AccessSession, ExerciseVariant, LoginAccount, Routine, User, Workout, WorkoutSet
 from gym_tracker.repositories.dashboard import DashboardRepository
-from gym_tracker.services import accounts, events, personal_records, profile, social_activity
+from gym_tracker.services import accounts, events, personal_records, profile, rest_notifications, social_activity
 from gym_tracker.services import groups as social
 from gym_tracker.services import schedule as scheduling
 from gym_tracker.services.week_copy import CopyWeekRequest, copy_week
@@ -76,6 +76,7 @@ class SaveRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     revision: int = Field(strict=True, ge=0)
     content: RoutineContent
+    planned_content: RoutineContent | None = None
     notes: str | None = Field(default=None, max_length=4000)
 
 
@@ -290,6 +291,30 @@ def create_app(settings: Settings | None = None, *, engine=None) -> FastAPI:
     def health(session: DB):
         session.execute(select(ExerciseVariant).limit(1))
         return {"ok": True}
+
+    @app.get("/notifications/config")
+    def notification_config(session: DB, owner: Owner):
+        return rest_notifications.notification_config(session)
+
+    @app.put("/notifications/subscriptions/{client_id}")
+    def notification_subscribe(
+        client_id: uuid.UUID, body: rest_notifications.SubscriptionRequest, session: DB, owner: Owner
+    ):
+        return {"id": rest_notifications.register(session, owner, client_id, body)}
+
+    @app.put("/notifications/rest/{client_id}", status_code=204)
+    def notification_rest(
+        client_id: uuid.UUID,
+        body: rest_notifications.ReminderRequest,
+        session: DB,
+        owner: Owner,
+        credentials: Annotated[HTTPAuthorizationCredentials, Depends(bearer)],
+    ):
+        rest_notifications.schedule(session, owner, client_id, credentials.credentials, body)
+
+    @app.delete("/notifications/subscriptions/{client_id}", status_code=204)
+    def notification_unsubscribe(client_id: uuid.UUID, session: DB, owner: Owner):
+        rest_notifications.unregister(session, owner, client_id)
 
     def setup_owner(session: DB, x_app_setup_key: Annotated[str | None, Header()] = None):
         if not settings.gym_app_setup_key or not secrets.compare_digest(
@@ -508,7 +533,17 @@ def create_app(settings: Settings | None = None, *, engine=None) -> FastAPI:
     @app.put("/workouts/{workout_id}")
     def put_workout(workout_id: uuid.UUID, body: SaveRequest, session: DB, owner: Owner):
         validate_visible_variants(session, owner, body.content)
-        return workout_json(save_workout(session, owner, workout_id, body.content, body.revision, body.notes))
+        return workout_json(
+            save_workout(
+                session,
+                owner,
+                workout_id,
+                body.content,
+                body.revision,
+                body.notes,
+                planned_content=body.planned_content,
+            )
+        )
 
     @app.delete("/workouts/{workout_id}", status_code=204)
     def remove_workout(workout_id: uuid.UUID, body: DeleteRequest, session: DB, owner: Owner):

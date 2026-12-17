@@ -225,6 +225,27 @@ def test_personal_records_separate_equipment_owner_and_deleted_records(session, 
         assert record["best_load"]["weight_kg"] == "30.00"
 
 
+def test_machine_biceps_old_and_new_names_share_records_without_mixing_other_equipment(session, user):
+    owner_id, _, _ = setup_people(session, user)
+    old = get_or_create_variant(session, get_or_create_exercise(session, "Bíceps", "Bíceps"), "Máquina", "total")
+    new = get_or_create_variant(
+        session, get_or_create_exercise(session, "Bíceps máquina", "Bíceps"), "Máquina", "total"
+    )
+    dumbbell = get_or_create_variant(session, old.exercise, "Halter", "por_halter")
+    day = datetime.now(UTC).date()
+    actual(session, owner_id, day, variant=old, weight=30, reps=12)
+    actual(session, owner_id, day, variant=new, weight=40, reps=6)
+    actual(session, owner_id, day, variant=dumbbell, weight=15, reps=10)
+    session.commit()
+    with TestClient(create_app(engine=session.get_bind())) as client:
+        rows = client.get("/records", headers=login(client, "pessoa")).json()
+        assert len(rows) == 2
+        machine = next(row for row in rows if row["equipment"] == "Máquina")
+        assert machine["exercise"] == "Bíceps máquina"
+        assert machine["best_load"]["weight_kg"] == "40.00"
+        assert machine["best_reps"]["reps"] == 12
+
+
 def test_profile_revision_and_feed_preferences_preserve_private_workouts(session, user):
     owner_id, _, _ = setup_people(session, user)
     day = datetime.now(ZoneInfo("America/Sao_Paulo")).date()

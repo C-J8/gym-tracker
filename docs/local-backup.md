@@ -3,6 +3,10 @@
 As cópias do banco da Academia são exportadas do Supabase e criptografadas antes
 de serem salvas em `local_backups/cloud/`. Não há rotina de envio ao GitHub.
 
+A cópia inclui as tabelas da aplicação e as funções privadas das notificações.
+As chaves de envio também ficam dentro do arquivo criptografado; preserve a chave
+local de recuperação para conseguir restaurá-las.
+
 ## Configurar no Windows
 
 1. Execute **Configurar backup local.cmd**.

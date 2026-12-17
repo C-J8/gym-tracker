@@ -4,7 +4,7 @@ const paths = new Map<string, RegExp>([
   [
     "GET",
     new RegExp(
-      `^(health|me|catalog|routines|workouts|history|groups|groups/${uuid}|groups/${uuid}/events|events|events/${uuid}|records|social/activity|auth/setup|workouts/${uuid}|schedule/${uuid}|schedule/week/\\d{4}-\\d{2}-\\d{2})$`,
+      `^(health|me|catalog|routines|workouts|history|notifications/config|groups|groups/${uuid}|groups/${uuid}/events|events|events/${uuid}|records|social/activity|auth/setup|workouts/${uuid}|schedule/${uuid}|schedule/week/\\d{4}-\\d{2}-\\d{2})$`,
     ),
   ],
   [
@@ -16,13 +16,13 @@ const paths = new Map<string, RegExp>([
   [
     "PUT",
     new RegExp(
-      `^(me|(routines|workouts|schedule|events)/${uuid}|workouts/${uuid}/history|groups/${uuid}/checkins/${uuid})$`,
+      `^(me|notifications/(subscriptions|rest)/${uuid}|(routines|workouts|schedule|events)/${uuid}|workouts/${uuid}/history|groups/${uuid}/checkins/${uuid})$`,
     ),
   ],
   [
     "DELETE",
     new RegExp(
-      `^((workouts|schedule|groups|events)/${uuid}|groups/${uuid}/checkins/${uuid})$`,
+      `^(notifications/subscriptions/${uuid}|(workouts|schedule|groups|events)/${uuid}|groups/${uuid}/checkins/${uuid})$`,
     ),
   ],
 ]);

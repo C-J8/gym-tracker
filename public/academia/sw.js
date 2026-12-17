@@ -7,6 +7,123 @@ const ASSETS = [
   "/academia/icon-512.png",
 ];
 
+function restState(action) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open("academia-rest-notices", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("state");
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const database = open.result;
+      const transaction = database.transaction("state", "readwrite");
+      const store = transaction.objectStore("state");
+      const read = store.get("current");
+      let result;
+      read.onsuccess = () => {
+        result = action(read.result || {}, (value) =>
+          store.put(value, "current"),
+        );
+      };
+      transaction.oncomplete = () => {
+        database.close();
+        resolve(result);
+      };
+      transaction.onerror = () => {
+        database.close();
+        reject(transaction.error);
+      };
+    };
+  });
+}
+
+self.addEventListener("message", (event) => {
+  if (
+    event.data?.type !== "REST_ALERT_STATE" ||
+    !Number.isSafeInteger(event.data.generation)
+  )
+    return;
+  event.waitUntil(
+    restState((current, save) => {
+      if (!current.generation || event.data.generation > current.generation)
+        save({
+          id: event.data.id,
+          generation: event.data.generation,
+          seen: null,
+        });
+    })
+      .then(() => event.ports[0]?.postMessage(true))
+      .catch(() => event.ports[0]?.postMessage(false)),
+  );
+});
+
+self.addEventListener("push", (event) => {
+  event.waitUntil(
+    (async () => {
+      let payload;
+      try {
+        payload = event.data.json();
+      } catch {
+        return;
+      }
+      if (
+        typeof payload.id !== "string" ||
+        !Number.isSafeInteger(payload.generation) ||
+        !Number.isFinite(payload.deadline) ||
+        Date.now() > payload.deadline + 120000 ||
+        payload.deadline > Date.now() + 5000
+      )
+        return;
+      let show = true;
+      try {
+        show = await restState((current, save) => {
+          if (
+            current.generation > payload.generation ||
+            current.seen === payload.id
+          )
+            return false;
+          save({
+            id: payload.id,
+            generation: payload.generation,
+            seen: payload.id,
+          });
+          return true;
+        });
+      } catch {
+        /* Browser storage restrictions do not suppress a valid push. */
+      }
+      if (!show) return;
+      await self.registration.showNotification("Descanso concluído", {
+        body: "Você já pode começar a próxima série.",
+        icon: "/academia/icon-192.png",
+        badge: "/academia/icon-192.png",
+        tag: `gym-rest:${payload.id}`,
+        vibrate: [200, 100, 200],
+        data: { url: "/academia?t=session" },
+      });
+    })(),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  if (!event.notification.tag.startsWith("gym-rest:")) return;
+  event.notification.close();
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({
+        type: "window",
+        includeUncontrolled: true,
+      });
+      const existing = windows.find((client) => {
+        const url = new URL(client.url);
+        return (
+          url.origin === self.location.origin && url.pathname === "/academia"
+        );
+      });
+      if (existing) await existing.focus();
+      else await self.clients.openWindow("/academia?t=session");
+    })(),
+  );
+});
+
 function staticAsset(url) {
   return (
     url.origin === self.location.origin &&

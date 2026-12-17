@@ -19,6 +19,7 @@ Base.metadata.create_all(engine)
 with Session(engine) as session, session.begin():
     get_or_create_exercise(session, "Desenvolvimento", "Ombro")
     seed_app_catalog(session)
+    get_or_create_variant(session, get_or_create_exercise(session, "Bíceps", "Bíceps"), "Máquina", "total")
     triceps = get_or_create_exercise(session, "Tríceps unilateral", "Tríceps")
     get_or_create_variant(session, triceps, "Cabo", "total")
     for name, login in (("Pessoa de teste", "teste"), ("Outra pessoa", "outro")):

@@ -50,6 +50,7 @@ let containerName;
 let containerStartedAt;
 let startupSeconds;
 let socket;
+let workerRegistration;
 try {
   if (production) {
     const compose = spawnSync(
@@ -320,6 +321,12 @@ try {
   browser.once("exit", disconnected);
   socket.addEventListener("message", (event) => {
     const message = JSON.parse(event.data);
+    if (message.method === "ServiceWorker.workerRegistrationUpdated") {
+      const registration = message.params.registrations.find(
+        (item) => item.scopeURL.endsWith("/academia") && !item.isDeleted,
+      );
+      if (registration) workerRegistration = registration.registrationId;
+    }
     if (message.id) {
       const request = pending.get(message.id);
       if (request) {
@@ -461,6 +468,9 @@ try {
   await waitFor("document.querySelector('.gym-fieldset:not(:disabled)')");
   await evaluate(
     `(()=>{const choices=[...document.querySelectorAll('.gym-fieldset > label select option')].filter(option=>option.textContent.includes('Tríceps unilateral'));qa.must(choices.length===1&&choices[0].textContent==='Tríceps unilateral · Cabo/polia','One cable/pulley triceps catalog choice');})()`,
+  );
+  await evaluate(
+    `(()=>{const choices=[...document.querySelectorAll('.gym-fieldset > label select option')].filter(option=>option.textContent==='Bíceps máquina · Máquina');qa.must(choices.length===1,'Old and new machine curl names share a choice');})()`,
   );
   await evaluate(
     `(()=>{const groups=[...document.querySelectorAll('.gym-fieldset > label select optgroup')];qa.must(!groups.some(group=>group.label==='Ombro'),'Shoulders use a single group');const shoulders=groups.find(group=>group.label==='Ombros');qa.must(shoulders,'Shoulder group');const choices=[...shoulders.querySelectorAll('option')].map(option=>option.textContent);for(const equipment of ['Máquina','Halter'])qa.must(choices.includes('Desenvolvimento · '+equipment),'Shoulder press with '+equipment+' is available');})()`,
@@ -1550,6 +1560,136 @@ try {
       `qa.must(!document.querySelector('.gym-bottom-nav')&&!document.querySelector('main').textContent.includes('Ficha real QA'),'Logout removes offline account access')`,
     );
   }
+  // Exercise session editing separately from the frequency/history assertions above.
+  await command("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 0,
+    downloadThroughput: -1,
+    uploadThroughput: -1,
+  });
+  await evaluate(
+    `(async()=>{await fetch('/api/academia/auth/logout',{method:'POST'});})()`,
+  );
+  await command("Page.navigate", { url: base + "/academia" });
+  await waitFor("!globalThis.qa&&document.querySelector('[name=login]')");
+  await installHelpers();
+  await evaluate(
+    `qa.field('[name=login]','teste');qa.field('[name=password]','senha apenas para teste');await qa.click('Entrar')`,
+  );
+  await waitFor("document.querySelector('.gym-bottom-nav')");
+  await evaluate(`await qa.click('Treino');await qa.click('Iniciar treino')`);
+  await waitFor(
+    "document.querySelector('[aria-label=\"Exercício em andamento\"]')&&!document.querySelector('.gym-primary:disabled')",
+  );
+  await evaluate(
+    `document.querySelector('.gym-set input[type=checkbox]').click()`,
+  );
+  await waitFor(
+    "document.querySelector('.gym-sync.saved')&&document.querySelector('.gym-set input[type=checkbox]').checked",
+  );
+  const activeEdit = await evaluate(
+    `(async()=>{const owner=localStorage.getItem('gym:offline:active:v1');const draft=JSON.parse(localStorage.getItem('gym:session:v1:'+owner));const remote=await(await fetch('/api/academia/workouts/'+draft.workoutId)).json();const routine=await(await fetch('/api/academia/routines')).json();return {owner,id:draft.workoutId,setId:remote.sets[0].id,variant:draft.content.exercises[0].variant_id,routine:remote.routine_snapshot.routine_id,original:JSON.stringify(routine.find(item=>item.id===remote.routine_snapshot.routine_id).content)};})()`,
+  );
+  await evaluate(`await qa.click('Editar treino atual')`);
+  await waitFor(
+    "document.querySelector('h1')?.textContent==='Editar treino em andamento'",
+  );
+  await evaluate(
+    `qa.field('.gym-fieldset > label input','Sessão ajustada QA');qa.field('.gym-fieldset textarea','Ajuste somente de hoje');document.querySelector('.gym-builder-exercise .gym-remove[aria-label^="Remover série 2 "]').click();qa.field('.gym-builder-exercise .gym-rest-field input','1');document.querySelector('.gym-builder-exercise .gym-actions button:nth-child(2)').click();`,
+  );
+  await addExercise("Bíceps máquina", "Máquina");
+  await evaluate(`await qa.click('Salvar treino atual')`);
+  await waitFor(
+    "document.querySelector('h1')?.textContent==='Sessão ajustada QA'&&document.querySelector('.gym-sync.saved')",
+  );
+  await evaluate(
+    `qa.must(document.querySelector('.gym-set input[type=checkbox]').checked,'Moving an exercise preserves performed sets');qa.must([...document.querySelectorAll('.gym-set-number')].map(item=>item.textContent).join(',')==='1,3','Removing a pending series preserves numbers');qa.field(document.querySelectorAll('.gym-set-fields')[1].querySelector('input'),'25');document.querySelectorAll('.gym-set input[type=checkbox]')[1].click()`,
+  );
+  await waitFor(
+    "[...document.querySelectorAll('[role=alert]')].some(item=>item.textContent.includes('Descanso concluído'))",
+  );
+  await evaluate(
+    `await qa.click('Editar treino atual');qa.field('.gym-fieldset > label input','Sessão editada offline QA')`,
+  );
+  await command("Network.emulateNetworkConditions", {
+    offline: true,
+    latency: 0,
+    downloadThroughput: 0,
+    uploadThroughput: 0,
+  });
+  await evaluate(`await qa.click('Salvar treino atual')`);
+  await waitFor(
+    "document.querySelector('h1')?.textContent==='Sessão editada offline QA'",
+  );
+  if (production) {
+    await command("Page.reload");
+    await waitFor(
+      "!globalThis.qa&&document.querySelector('h1')?.textContent==='Sessão editada offline QA'",
+    );
+    await installHelpers();
+  }
+  await command("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 0,
+    downloadThroughput: -1,
+    uploadThroughput: -1,
+  });
+  await evaluate(`window.dispatchEvent(new Event('online'))`);
+  await waitFor("document.querySelector('.gym-sync.saved')");
+  await evaluate(
+    `(async()=>{const remote=await(await fetch('/api/academia/workouts/${activeEdit.id}')).json();qa.must(remote.routine_snapshot.session_content.name==='Sessão editada offline QA','Edited session plan persists on server');qa.must(remote.sets.some(set=>set.id==='${activeEdit.setId}'),'Editing preserves performed set IDs');const routines=await(await fetch('/api/academia/routines')).json();qa.must(JSON.stringify(routines.find(item=>item.id==='${activeEdit.routine}').content)===${JSON.stringify(activeEdit.original)},'Session editing never changes original routine');})()`,
+  );
+  await evaluate(
+    `await qa.click('Cancelar treino');await qa.click('Sim, cancelar')`,
+  );
+  await waitFor(
+    "document.querySelector('h1')?.textContent==='Escolha o treino'",
+  );
+  if (production) {
+    await command("ServiceWorker.enable");
+    for (let attempt = 0; !workerRegistration && attempt < 30; attempt++)
+      await delay(100);
+    if (!workerRegistration)
+      throw Error("Rest notification service worker unavailable");
+    await command("Browser.grantPermissions", {
+      origin: base,
+      permissions: ["notifications"],
+    });
+    const notice = {
+      id: "55555555-5555-4555-8555-555555555555",
+      generation: Date.now() + 100,
+      deadline: Date.now(),
+    };
+    await evaluate(
+      `(async()=>{const registration=await navigator.serviceWorker.ready;for(const notification of await registration.getNotifications())notification.close();await new Promise(resolve=>{const channel=new MessageChannel();channel.port1.onmessage=()=>resolve();registration.active.postMessage({type:'REST_ALERT_STATE',id:'${notice.id}',generation:${notice.generation}},[channel.port2]);});})()`,
+    );
+    await command("Emulation.setScriptExecutionDisabled", { value: true });
+    await command("ServiceWorker.deliverPushMessage", {
+      origin: base,
+      registrationId: workerRegistration,
+      data: JSON.stringify(notice),
+    });
+    await delay(500);
+    await command("Emulation.setScriptExecutionDisabled", { value: false });
+    await waitFor("navigator.serviceWorker.controller");
+    const delivered = await evaluate(
+      `(async()=>{const registration=await navigator.serviceWorker.ready;for(let i=0;i<30;i++){const rows=await registration.getNotifications();if(rows.some(item=>item.tag==='gym-rest:${notice.id}'))return true;await new Promise(resolve=>setTimeout(resolve,100));}return false;})()`,
+    );
+    if (!delivered)
+      throw Error("Background rest push did not display a system notification");
+    await evaluate(
+      `(async()=>{const registration=await navigator.serviceWorker.ready;for(const notification of await registration.getNotifications())notification.close();await new Promise(resolve=>{const channel=new MessageChannel();channel.port1.onmessage=()=>resolve();registration.active.postMessage({type:'REST_ALERT_STATE',id:null,generation:${notice.generation + 1}},[channel.port2]);});})()`,
+    );
+    await command("ServiceWorker.deliverPushMessage", {
+      origin: base,
+      registrationId: workerRegistration,
+      data: JSON.stringify(notice),
+    });
+    await delay(400);
+    await evaluate(
+      `(async()=>{qa.must((await(await navigator.serviceWorker.ready).getNotifications()).length===0,'Cancelled or duplicated timers never notify again');})()`,
+    );
+  }
   if (isolation !== 404 || errors.length)
     throw Error(
       "Browser privacy/runtime errors: " +
@@ -1558,6 +1698,12 @@ try {
   console.log(
     JSON.stringify({
       login: true,
+      unifiedMachineCurl: true,
+      activeSessionEditing: true,
+      sessionEditPreservesPerformedSets: true,
+      sessionEditOfflineRecovery: production,
+      restTimerAlarm: true,
+      backgroundRestPush: production,
       routineCreation: true,
       routineDuplication: true,
       duplicateDraftRecovery: true,

@@ -39,7 +39,7 @@ def backup_environment(database: str) -> dict[str, str]:
 def encrypted_backup(directory: Path, *, docker: bool = False) -> Path:
     cipher = Fernet(os.environ.get("GYM_BACKUP_KEY", "").encode())
     env = backup_environment(os.environ.get("GYM_DATABASE_URL", ""))
-    command = ["pg_dump", "-Fc", "--schema=public", "--no-owner", "--no-acl"]
+    command = ["pg_dump", "-Fc", "--schema=public", "--schema=gym_private", "--no-owner", "--no-acl"]
     if docker:
         command = [
             "docker",
@@ -65,6 +65,7 @@ def encrypted_backup(directory: Path, *, docker: bool = False) -> Path:
             {
                 "createdAt": datetime.now(UTC).isoformat(),
                 "schema": "public",
+                "schemas": ["public", "gym_private"],
                 "format": "pg_dump-custom+fernet",
                 "bytes": len(encrypted),
                 "sha256": hashlib.sha256(encrypted).hexdigest(),

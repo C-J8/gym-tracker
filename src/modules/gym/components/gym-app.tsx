@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   completedContent,
+  plannedContent,
   contentKey,
   defaultSets,
   draftFromWorkout,
@@ -18,6 +19,7 @@ import {
   validTarget,
   workoutFromStart,
   type LocalDraft,
+  type Content,
   type Routine,
   type Target,
   type Workout,
@@ -29,6 +31,7 @@ import { HistoryView } from "./history-view";
 import { AppInstall } from "./app-install";
 import { Registration } from "./registration";
 import { useAppUpdate } from "./use-app-update";
+import { useRestAlarm } from "./use-rest-alarm";
 import { normalizeCatalog } from "../lib/catalog";
 import { loadGymData } from "../lib/load-data";
 import { previousExercise, copyPreviousSets } from "../lib/previous-workout";
@@ -104,6 +107,13 @@ export function GymApp({ hosted = false }: { hosted?: boolean }) {
   const [syncState, setSyncState] = useState<SyncState>("saved");
   const [exerciseIndex, setExerciseIndex] = useState(0);
   const [clock, setClock] = useState(() => Date.now());
+  const restAlarm = useRestAlarm(
+    draft,
+    data?.person.id,
+    clock,
+    offline,
+    booting,
+  );
   const [cancelConfirm, setCancelConfirm] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
   const syncFlight = useRef<Promise<boolean> | null>(null);
@@ -311,9 +321,17 @@ export function GymApp({ hosted = false }: { hosted?: boolean }) {
           }
         } else if (remote.revision !== local.revision) {
           if (
-            contentKey(remote.content) === contentKey(completedContent(local))
+            contentKey(remote.content) ===
+              contentKey(completedContent(local)) &&
+            (!remote.routine_snapshot.session_content ||
+              contentKey(remote.routine_snapshot.session_content) ===
+                contentKey(plannedContent(local)))
           ) {
-            storeDraft({ ...local, revision: remote.revision, dirty: false });
+            storeDraft({
+              ...local,
+              revision: remote.revision,
+              dirty: !remote.routine_snapshot.session_content,
+            });
             setSyncState("saved");
           } else {
             storeDraft(local);
@@ -471,13 +489,14 @@ export function GymApp({ hosted = false }: { hosted?: boolean }) {
           }
         }
         const content = completedContent(snapshot);
+        const planned = plannedContent(snapshot);
         setSyncState("saving");
         let remote: Workout;
         try {
           remote = await gymRequest<Workout>(
             `workouts/${snapshot.workoutId}`,
             "PUT",
-            { revision: snapshot.revision, content },
+            { revision: snapshot.revision, content, planned_content: planned },
           );
         } catch (cause) {
           if (cause instanceof GymError && cause.status === 409) {
@@ -488,7 +507,10 @@ export function GymApp({ hosted = false }: { hosted?: boolean }) {
               if (
                 (remote.status === "cancelled" &&
                   snapshot.pendingAction !== "cancel") ||
-                contentKey(remote.content) !== contentKey(content)
+                contentKey(remote.content) !== contentKey(content) ||
+                !remote.routine_snapshot.session_content ||
+                contentKey(remote.routine_snapshot.session_content) !==
+                  contentKey(planned)
               ) {
                 setSyncState("conflict");
                 return false;
@@ -512,7 +534,8 @@ export function GymApp({ hosted = false }: { hosted?: boolean }) {
         const latest = currentDraft.current;
         if (!latest || latest.workoutId !== snapshot.workoutId) return false;
         const dirty =
-          contentKey(completedContent(latest)) !== contentKey(content);
+          contentKey(completedContent(latest)) !== contentKey(content) ||
+          contentKey(plannedContent(latest)) !== contentKey(planned);
         storeDraft({ ...latest, revision: remote.revision, dirty });
         setData((previous) =>
           previous
@@ -780,6 +803,47 @@ export function GymApp({ hosted = false }: { hosted?: boolean }) {
     if (syncState !== "conflict") setSyncState("pending");
   }
 
+  async function editSession(content: Content, original: Content) {
+    const current = currentDraft.current;
+    if (!current || busy || current.pendingAction || syncState === "conflict")
+      throw new Error(
+        "Resolva a sincronização do treino antes de aplicar a edição.",
+      );
+    if (contentKey(plannedContent(current)) !== contentKey(original))
+      throw new Error(
+        "O treino mudou durante a edição. Volte ao treino e abra o editor novamente.",
+      );
+    const selected = current.content.exercises[exerciseIndex]?.variant_id;
+    const next = structuredClone(content);
+    for (const exercise of next.exercises) {
+      const variant = data?.catalog.find(
+        (item) => item.id === exercise.variant_id,
+      );
+      const previous = current.content.exercises.find(
+        (item) => item.variant_id === exercise.variant_id,
+      );
+      exercise.sets = exercise.sets.map((set, index) => ({
+        ...set,
+        done:
+          !!previous?.sets.find(
+            (item) => item.number === (set.number || index + 1),
+          )?.done &&
+          !!variant &&
+          validTarget(set, variant),
+      }));
+    }
+    storeDraft({ ...current, content: next, dirty: true });
+    setExerciseIndex(
+      Math.max(
+        0,
+        next.exercises.findIndex((item) => item.variant_id === selected),
+      ),
+    );
+    setSyncState("pending");
+    go("session", true);
+    setNotice("Treino atual atualizado. As séries realizadas foram mantidas.");
+  }
+
   function toggleSet(index: number) {
     const current = currentDraft.current;
     if (!current || !data || busy || current.pendingAction) return;
@@ -796,7 +860,12 @@ export function GymApp({ hosted = false }: { hosted?: boolean }) {
       return;
     }
     set.done = !set.done;
-    if (set.done) next.restUntil = Date.now() + exercise.rest_seconds * 1000;
+    if (set.done) {
+      restAlarm.armAudio();
+      next.restUntil = exercise.rest_seconds
+        ? Date.now() + exercise.rest_seconds * 1000
+        : null;
+    }
     next.dirty = true;
     storeDraft(next);
     setError("");
@@ -1649,6 +1718,17 @@ export function GymApp({ hosted = false }: { hosted?: boolean }) {
                   />
                 )
               )}
+              {view === "session-editor" && draft && (
+                <RoutineBuilder
+                  key={`session:${draft.workoutId}`}
+                  userId={data.person.id}
+                  session={draft}
+                  catalog={catalog}
+                  onSessionSaved={editSession}
+                  onSaved={async () => {}}
+                  onCancel={() => go("session", true)}
+                />
+              )}
               {view === "session" &&
                 (!draft || !exercise || !variant ? (
                   <div className="gym-stack">
@@ -1666,6 +1746,17 @@ export function GymApp({ hosted = false }: { hosted?: boolean }) {
                     <div>
                       <p className="gym-eyebrow">Treino em andamento</p>
                       <h1>{draft.content.name}</h1>
+                      <button
+                        className="gym-secondary"
+                        disabled={
+                          busy ||
+                          !!draft.pendingAction ||
+                          syncState === "conflict"
+                        }
+                        onClick={() => go("session-editor")}
+                      >
+                        Editar treino atual
+                      </button>
                       <div className="gym-session-meta">
                         <span>{duration(elapsed)}</span>
                         <span>
@@ -1834,6 +1925,48 @@ export function GymApp({ hosted = false }: { hosted?: boolean }) {
                       >
                         Pular
                       </button>
+                    </div>
+                    {restAlarm.finished && (
+                      <p className="gym-alert" role="alert">
+                        Descanso concluído. Você já pode começar a próxima
+                        série.
+                      </p>
+                    )}
+                    <div className="gym-stack" aria-label="Avisos do descanso">
+                      {restAlarm.active ? (
+                        <>
+                          <p>
+                            Aviso do descanso ativado neste aparelho, inclusive
+                            com a tela bloqueada.
+                          </p>
+                          <button
+                            className="gym-text-button"
+                            disabled={restAlarm.working}
+                            onClick={() => void restAlarm.disable()}
+                          >
+                            Desativar aviso do descanso
+                          </button>
+                        </>
+                      ) : restAlarm.supported && restAlarm.available ? (
+                        <button
+                          className="gym-secondary"
+                          disabled={restAlarm.working}
+                          onClick={() => void restAlarm.activate()}
+                        >
+                          {restAlarm.working
+                            ? "Ativando…"
+                            : "Ativar aviso do descanso"}
+                        </button>
+                      ) : (
+                        <p className="gym-muted">
+                          O fim do descanso é avisado na tela. Ative
+                          notificações num navegador compatível para receber com
+                          a tela bloqueada.
+                        </p>
+                      )}
+                      {restAlarm.message && (
+                        <p role="status">{restAlarm.message}</p>
+                      )}
                     </div>
                     <div className="gym-actions">
                       <button

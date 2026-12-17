@@ -40,6 +40,7 @@ export type Workout = {
   routine_snapshot: {
     routine_id?: string;
     content?: Content;
+    session_content?: Content;
     history_edit?: { edited: boolean };
   };
   content: Content;
@@ -208,6 +209,20 @@ export function completedContent(draft: LocalDraft): Content {
     })),
   };
 }
+/** Targets and structure for this session; performed sets are sent separately. */
+export function plannedContent(draft: LocalDraft): Content {
+  return {
+    ...draft.content,
+    exercises: draft.content.exercises.map((exercise) => ({
+      ...exercise,
+      sets: exercise.sets.map((set) => {
+        const target = { ...set };
+        delete target.done;
+        return target;
+      }),
+    })),
+  };
+}
 export function contentKey(content: Content) {
   return JSON.stringify({
     name: content.name,
@@ -228,7 +243,9 @@ export function contentKey(content: Content) {
   });
 }
 export function draftFromWorkout(workout: Workout, userId: string): LocalDraft {
-  const plan = workout.routine_snapshot.content;
+  const plan =
+    workout.routine_snapshot.session_content ||
+    workout.routine_snapshot.content;
   const exercises = workout.content.exercises?.length
     ? workout.content.exercises
     : plan?.exercises || [];

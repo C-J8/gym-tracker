@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from gym_tracker.models import ExerciseVariant, ParseResult, Workout, WorkoutSet
 from gym_tracker.services.groups import visible_workouts
+from gym_tracker.services.normalization import normalize_catalog_key
 
 
 def records(session: Session, person: uuid.UUID) -> list[dict]:
@@ -26,19 +27,26 @@ def records(session: Session, person: uuid.UUID) -> list[dict]:
         variant = row.exercise_variant
         if variant.tracking != "strength":
             continue
-        # Cable/pulley spelling is the only legacy equipment alias combined by
-        # the catalog; all other equipment, location and load bases stay distinct.
+        machine_curl = (
+            normalize_catalog_key(variant.exercise.canonical_name) in {"biceps", "biceps maquina"}
+            and normalize_catalog_key(variant.equipment) == "maquina"
+        )
         equipment = (
             "Cabo/polia"
             if variant.exercise.canonical_name == "Tríceps unilateral" and variant.equipment in ("Cabo", "Cabo/polia")
             else variant.equipment
         )
-        key = (variant.exercise_id, equipment, variant.gym_or_location, variant.load_basis)
+        key = (
+            "biceps-maquina" if machine_curl else variant.exercise_id,
+            equipment,
+            variant.gym_or_location,
+            variant.load_basis,
+        )
         entry = grouped.setdefault(
             key,
             {
                 "variant_id": variant.id,
-                "exercise": variant.exercise.canonical_name,
+                "exercise": "Bíceps máquina" if machine_curl else variant.exercise.canonical_name,
                 "muscle_group": variant.exercise.muscle_group,
                 "equipment": equipment,
                 "location": variant.gym_or_location,

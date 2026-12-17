@@ -8,6 +8,8 @@ const eslintConfig = defineConfig([
   // Override default ignores of eslint-config-next.
   globalIgnores([
     "backend/**",
+    "supabase/functions/**",
+    ".tools/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     ".next-daily/**",

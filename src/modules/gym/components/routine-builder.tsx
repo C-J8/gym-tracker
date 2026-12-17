@@ -13,13 +13,14 @@ import {
   type Routine,
   type Variant,
   type Workout,
+  type LocalDraft,
 } from "../lib/workout";
 import { SetFields } from "./shared-components";
 import { catalogChoices, variantKey } from "../lib/catalog";
 import { notifyLocalRecordsChanged } from "../lib/sync-status";
 import { routineCopy } from "../lib/routine-copy";
 
-type BuilderDraft = Routine & { workout_date?: string };
+type BuilderDraft = Routine & { workout_date?: string; session_base?: Content };
 const historyDraft = (workout: Workout): BuilderDraft => ({
   id: workout.id,
   revision: workout.revision,
@@ -32,6 +33,8 @@ export function RoutineBuilder({
   routine,
   duplicateOf,
   record,
+  session,
+  onSessionSaved,
   catalog,
   onSaved,
   onCancel,
@@ -40,29 +43,42 @@ export function RoutineBuilder({
   routine?: Routine;
   duplicateOf?: Routine;
   record?: Workout;
+  session?: LocalDraft;
+  onSessionSaved?: (content: Content, original: Content) => Promise<void>;
   catalog: Variant[];
   onSaved: () => Promise<void>;
   onCancel: () => void;
 }) {
-  const storageKey = record
-    ? `gym:history-edit:v1:${userId}:${record.id}`
-    : `gym:routine:v1:${userId}:${duplicateOf ? `copy:${duplicateOf.id}` : routine?.id || "new"}`;
+  const preserveNumbers = !!record || !!session;
+  const storageKey = session
+    ? `gym:session-edit:v1:${userId}:${session.workoutId}`
+    : record
+      ? `gym:history-edit:v1:${userId}:${record.id}`
+      : `gym:routine:v1:${userId}:${duplicateOf ? `copy:${duplicateOf.id}` : routine?.id || "new"}`;
   const [initial] = useState(() => {
-    const fallback: BuilderDraft = record
-      ? historyDraft(record)
-      : routine
-        ? structuredClone(routine)
-        : duplicateOf
-          ? routineCopy(duplicateOf, crypto.randomUUID())
-          : {
-              id: crypto.randomUUID(),
-              revision: 0,
-              content: { name: "", notes: "", exercises: [] },
-            };
+    const fallback: BuilderDraft = session
+      ? {
+          id: session.workoutId,
+          revision: session.revision,
+          content: structuredClone(session.content),
+          session_base: structuredClone(session.content),
+        }
+      : record
+        ? historyDraft(record)
+        : routine
+          ? structuredClone(routine)
+          : duplicateOf
+            ? routineCopy(duplicateOf, crypto.randomUUID())
+            : {
+                id: crypto.randomUUID(),
+                revision: 0,
+                content: { name: "", notes: "", exercises: [] },
+              };
     try {
       const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
       if (saved?.id && Array.isArray(saved.content?.exercises)) {
         const conflict =
+          !session &&
           saved.revision !== (record?.revision || routine?.revision || 0);
         return {
           draft: saved as BuilderDraft,
@@ -78,6 +94,10 @@ export function RoutineBuilder({
     return { draft: fallback, conflict: false, error: "" };
   });
   const [draft, setDraft] = useState(initial.draft);
+  const [original] = useState(
+    () =>
+      session && structuredClone(initial.draft.session_base || session.content),
+  );
   const [selected, setSelected] = useState("");
   const [error, setError] = useState(initial.error);
   const [busy, setBusy] = useState(false);
@@ -131,6 +151,12 @@ export function RoutineBuilder({
     }
     setBusy(true);
     try {
+      if (session && onSessionSaved && original) {
+        await onSessionSaved(content, original);
+        localStorage.removeItem(storageKey);
+        notifyLocalRecordsChanged();
+        return;
+      }
       let saved: BuilderDraft;
       try {
         saved = record
@@ -185,14 +211,22 @@ export function RoutineBuilder({
           {record ? "Corrigir seu histórico" : "Sua ficha, do seu jeito"}
         </p>
         <h1>
-          {record
-            ? "Editar registro"
-            : duplicateOf
-              ? "Duplicar treino"
-              : routine
-                ? "Editar treino"
-                : "Criar treino"}
+          {session
+            ? "Editar treino em andamento"
+            : record
+              ? "Editar registro"
+              : duplicateOf
+                ? "Duplicar treino"
+                : routine
+                  ? "Editar treino"
+                  : "Criar treino"}
         </h1>
+        {session && (
+          <p>
+            As mudanças valem para este treino. A ficha original continua
+            disponível para os próximos dias.
+          </p>
+        )}
         {duplicateOf && (
           <p>
             Cópia de {duplicateOf.content.name}. Escolha um nome e ajuste a
@@ -319,11 +353,19 @@ export function RoutineBuilder({
                   <button
                     type="button"
                     className="gym-text-button gym-danger-text"
-                    onClick={() =>
+                    onClick={() => {
+                      if (
+                        session &&
+                        exercise.sets.some((set) => set.done) &&
+                        !window.confirm(
+                          "Este exercício tem séries realizadas. Remover o exercício e essas séries deste treino?",
+                        )
+                      )
+                        return;
                       update((content) => {
                         content.exercises.splice(index, 1);
-                      })
-                    }
+                      });
+                    }}
                   >
                     Remover
                   </button>
@@ -331,10 +373,14 @@ export function RoutineBuilder({
                 {exercise.sets.map((set, setIndex) => (
                   <div
                     className="gym-set"
-                    key={record ? set.number || setIndex + 1 : setIndex}
+                    key={
+                      preserveNumbers ? set.number || setIndex + 1 : setIndex
+                    }
                   >
                     <span className="gym-set-number">
-                      {record ? set.number || setIndex + 1 : setIndex + 1}
+                      {preserveNumbers
+                        ? set.number || setIndex + 1
+                        : setIndex + 1}
                     </span>
                     <SetFields
                       set={set}
@@ -351,19 +397,27 @@ export function RoutineBuilder({
                     <button
                       type="button"
                       className="gym-remove"
-                      aria-label={`Remover série ${record ? set.number || setIndex + 1 : setIndex + 1} de ${variant.exercise}`}
+                      aria-label={`Remover série ${preserveNumbers ? set.number || setIndex + 1 : setIndex + 1} de ${variant.exercise}`}
                       disabled={exercise.sets.length === 1}
-                      onClick={() =>
+                      onClick={() => {
+                        if (
+                          session &&
+                          set.done &&
+                          !window.confirm(
+                            "Remover esta série já realizada deste treino?",
+                          )
+                        )
+                          return;
                         update((content) => {
                           content.exercises[index].sets.splice(setIndex, 1);
-                          if (!record)
+                          if (!preserveNumbers)
                             content.exercises[index].sets.forEach(
                               (target, order) => {
                                 target.number = order + 1;
                               },
                             );
-                        })
-                      }
+                        });
+                      }}
                     >
                       −
                     </button>
@@ -374,7 +428,7 @@ export function RoutineBuilder({
                   className="gym-text-button"
                   disabled={
                     exercise.sets.length >= 50 ||
-                    (!!record &&
+                    (preserveNumbers &&
                       Math.max(
                         ...exercise.sets.map((entry) => entry.number || 0),
                       ) >= 50)
@@ -382,7 +436,7 @@ export function RoutineBuilder({
                   onClick={() =>
                     update((content) => {
                       const sets = content.exercises[index].sets;
-                      const number = record
+                      const number = preserveNumbers
                         ? Math.max(
                             0,
                             ...sets.map((entry) => entry.number || 0),
@@ -392,6 +446,7 @@ export function RoutineBuilder({
                       sets.push({
                         ...sets[sets.length - 1],
                         number,
+                        ...(session ? { done: false } : {}),
                       });
                     })
                   }
@@ -540,12 +595,18 @@ export function RoutineBuilder({
           <button type="submit" className="gym-primary">
             {busy
               ? "Salvando…"
-              : record
-                ? "Salvar alterações"
-                : "Salvar treino"}
+              : session
+                ? "Salvar treino atual"
+                : record
+                  ? "Salvar alterações"
+                  : "Salvar treino"}
           </button>
           <button type="button" className="gym-secondary" onClick={onCancel}>
-            {record ? "Voltar ao registro" : "Voltar às fichas"}
+            {session
+              ? "Voltar ao treino"
+              : record
+                ? "Voltar ao registro"
+                : "Voltar às fichas"}
           </button>
         </fieldset>
       </form>

@@ -9,6 +9,17 @@ O plano gratuito pode demorar para acordar após um período sem uso.
 Este repositório contém somente a Academia. O Planner é mantido em
 [C-J8/planejador-semanal](https://github.com/C-J8/planejador-semanal).
 
+Durante um treino, **Editar treino atual** permite ajustar exercícios, ordem,
+séries, descanso e observações. As séries já realizadas e seus números são
+preservados; a ficha original não é alterada. A edição também pode ser guardada
+offline e sincronizada depois.
+
+No descanso, use **Ativar aviso do descanso** e permita notificações no celular.
+O servidor envia um aviso ao final, inclusive com a tela bloqueada. É necessária
+conexão para agendar e receber o aviso; com o app aberto, há também aviso visual e
+som de apoio. Os dois nomes antigos de bíceps na máquina compartilham o histórico,
+mantendo aparelhos, locais e bases de carga diferentes separados.
+
 ## Organização
 
 - `src/modules/gym/`: interface, armazenamento offline e acesso à API.

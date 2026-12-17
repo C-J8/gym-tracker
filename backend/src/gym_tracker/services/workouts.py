@@ -188,6 +188,8 @@ def save_workout(
     content: RoutineContent,
     expected_revision: int,
     notes: str | None = None,
+    *,
+    planned_content: RoutineContent | None = None,
 ) -> Workout:
     workout = _owned(session, Workout, workout_id, user_id)
     _check_revision(workout, expected_revision)
@@ -196,6 +198,29 @@ def save_workout(
     if workout.status == "completed" and not any(exercise.sets for exercise in content.exercises):
         raise ValueError("Um treino concluído precisa manter ao menos uma série.")
     _validate_content(session, content, user_id)
+    if planned_content is not None:
+        if workout.status != "in_progress":
+            raise Conflict("O planejamento só pode ser editado durante o treino.")
+        _validate_content(session, planned_content, user_id, planned=True)
+        if not planned_content.exercises or not all(item.sets for item in planned_content.exercises):
+            raise ValueError("Mantenha ao menos um exercício com séries no treino.")
+        if (
+            content.name != planned_content.name
+            or content.notes != planned_content.notes
+            or [item.variant_id for item in content.exercises]
+            != [item.variant_id for item in planned_content.exercises]
+        ):
+            raise ValueError("As séries realizadas devem corresponder ao planejamento do treino.")
+        for actual, planned in zip(content.exercises, planned_content.exercises, strict=True):
+            targets = {entry.number or index: entry for index, entry in enumerate(planned.sets, 1)}
+            if actual.rest_seconds != planned.rest_seconds or any(
+                targets.get(entry.number or index) != entry for index, entry in enumerate(actual.sets, 1)
+            ):
+                raise ValueError("As séries realizadas devem corresponder ao planejamento do treino.")
+        workout.routine_snapshot = {
+            **workout.routine_snapshot,
+            "session_content": planned_content.model_dump(mode="json"),
+        }
     existing = {(item.exercise_variant_id, item.set_number): item for item in workout.sets}
     kept = set()
     for position, exercise in enumerate(content.exercises, start=1):
@@ -219,7 +244,7 @@ def save_workout(
     for key, item in existing.items():
         if key not in kept:
             session.delete(item)
-    workout.workout_type, workout.notes = content.name, notes
+    workout.workout_type, workout.notes = content.name, notes if notes is not None else content.notes
     workout.content = content.model_dump(mode="json")
     workout.revision += 1
     bump_data_revision(session)

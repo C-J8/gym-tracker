@@ -2,6 +2,44 @@ import { describe, expect, it } from "vitest";
 import { catalogChoices, normalizeCatalog, variantKey } from "./catalog";
 import type { Variant } from "./workout";
 
+describe("machine curl aliases", () => {
+  const old: Variant = {
+    id: "old-curl",
+    exercise: "Bíceps",
+    muscle_group: "Bíceps",
+    equipment: "Máquina",
+    load_basis: "total",
+    location: "",
+    tracking: "strength",
+    supports_distance: false,
+  };
+  it("combines old and new names while preserving historical IDs", () => {
+    const current = { ...old, id: "new-curl", exercise: "Bíceps máquina" };
+    const normalized = normalizeCatalog([old, current]);
+    expect(normalized.map((variant) => variant.id)).toEqual([
+      old.id,
+      current.id,
+    ]);
+    expect(normalized.map((variant) => variant.exercise)).toEqual([
+      "Bíceps máquina",
+      "Bíceps máquina",
+    ]);
+    expect(catalogChoices(normalized)).toHaveLength(1);
+    expect(variantKey(old)).toBe(variantKey(current));
+    expect(old.exercise).toBe("Bíceps");
+  });
+  it("keeps different equipment, locations, load bases and curl types distinct", () => {
+    for (const other of [
+      { ...old, equipment: "Halter" },
+      { ...old, equipment: "Cabo" },
+      { ...old, location: "Outro local" },
+      { ...old, load_basis: "por_lado" },
+      { ...old, exercise: "Rosca Scott" },
+    ])
+      expect(variantKey({ ...other, id: "other" })).not.toBe(variantKey(old));
+  });
+});
+
 describe("unilateral triceps catalog", () => {
   const cable: Variant = {
     id: "historical",
